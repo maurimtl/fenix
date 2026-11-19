@@ -62,3 +62,29 @@ Read on two live postings on 2026-11-15 (one with headings and lists, one mostly
 ## The "More jobs" block at the bottom of a posting
 
 Seen 2026-11-15 on a Canada listing (Autodesk, Senior Director, Product Management, AEC Data). After scrolling to the bottom, the posting page shows a "More jobs" heading inside `main` with five cards and a "See more jobs like this" link. Each card is an `a` whose address is `/jobs/search-results/` with `origin=JobSearchOrigin_JOB_DETAILS_SIMILAR_JOBS_CARD` and the similar job's id in `currentJobId`; its text has the title, company, location, pay when LinkedIn shows it, and "Posted N ago". The five were all remote in Canada, like the posting, and all five were roles the hunt had already found through its searches, so expect heavy overlap. `linkedin_similar.js` in the hunt skill reads the block. The block does not load until the page is scrolled down.
+
+## Reading postings in bulk: job pages block `eval`, the search page doesn't
+
+Seen 2026-11-15. A `/jobs/view/<id>/` page's content-security policy refuses `eval`, so a script stored in `sessionStorage` can't be reused there; each call has to carry the whole script. `/jobs/search-results/?currentJobId=<id>&keywords=product&geoId=<geo>` shows the same posting in its right-hand pane and allows `eval`, so `linkedin_posting.js` can be stored once and run per job. It needs `keywords` (without it the page shows the empty search screen). In that pane `main` also holds the result list, so the top card is the text between "Get job alerts for this search" and "About the job", not everything before "About the job". The "More jobs" block is only on `/jobs/view/`.
+
+LinkedIn's content-security policy also blocks `fetch` to `127.0.0.1`, so posting text can't be sent from the page to a local receiver.
+
+## Result cards: verified jobs repeat the title
+
+On search-result cards (2026-11-15) a verified job's first two lines are the title twice, the first ending "(Verified job)" or "with verification". Drop the second line before reading company and location from lines 2 and 3, or the company lands in the location field.
+
+## A posting's "apply by email" address can bounce
+
+KYBER1's posting (2026-11-18) said to apply at jobs@kyber1.com; the email bounced because the address is a Google Group closed to outside senders. When a listing has both an email and Easy Apply, prefer Easy Apply. If email is the only way, check the inbox a minute after sending: a bounce comes from mailer-daemon almost at once.
+
+## Posts search: results are `[role=listitem]` elements (2026-11-18)
+
+On `/search/results/content/` each post is a `[role=listitem]` (6 to 12 after scrolling five times); `innerText` starts "Feed post | <author> | ... | <age> • | Follow | <text>". A company-job card embedded in a post prints its title, company, place and "View job", and its `a[href*="/jobs/view/"]` gives the job id. Keeping the parsed posts in `window` between `javascript_tool` calls works on the same page (it is only lost on navigation). Recruiter and job-board accounts ("We're #hiring a new …" bot posts, "New York Jobs") are most of the hits.
+
+## Similar jobs: tool output cuts at about 1,000 characters (2026-11-18)
+
+`linkedin_similar.js` can print 12 rows of about 100 characters, and `javascript_tool` cuts the answer. Print `id|title(34)|company(14)|place(14)|age` instead. The block follows the posting's country: a Canada posting (HouseSigma, Cohere) returned Canada remote roles, a US posting returned US remote roles.
+
+## Posts search stops at 3 posts a query (2026-11-19)
+
+On `/search/results/content/` with `datePosted="past-24h"` and `sortBy="date_posted"`, each of the five hiring queries showed only 3 posts, and scrolling loaded no more (15 judged in all, against about 30 a query on 2026-11-13). Try `past-week` or dropping the sort when a past-24h query returns 3.

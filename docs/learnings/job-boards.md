@@ -65,7 +65,7 @@ Ladders does the same ("For our client, we are seeking…", a shortened descript
 - **Amazon** (`amazon.jobs/en/search.json?base_query=product&country=CAN&sort=recent`): a loose text match, so the title filter does the work.
 - **Himalayas' apply link needs a Himalayas account**, and its `pubDate` is when it listed the role, which can be months after the company posted it. Find the role on the company's own board for the link and the date.
 - **Workday site names are not guessable.** `autodesk.wd1.myworkdayjobs.com/…/Ext` answers but holds 4 roles; Autodesk's main careers site is under another name. Read the site name off the company's careers page address.
-- **Blocked for scripts, fine in Chrome:** startup.jobs (`?q=<title>&remote=true`) and hiring.cafe (`?searchState=` with URL-encoded JSON such as `{"searchQuery":"head of product"}`; it defaults to the visitor's country).
+- **Blocked for scripts, fine in Chrome:** startup.jobs (`?q=<title>&remote=true`) and hiring.cafe (`?searchState=` with URL-encoded JSON such as `{"searchQuery":"head of product"}`; it defaults to the country the visitor is in, from their connection, so a person who is travelling sees that country). To search another country, set it through the location button ("Choose location and work environment"): remove the old place, search Canada, Apply. The choice then sticks in the address.
 - **Not worth reading:** Remote OK, Remotive, Working Nomads and Hacker News "Who is hiring" had no fitting senior product roles; Indeed and Glassdoor answer 403; TrueUp ignores its title filter in the address (Lenny's Jobs is built on it); ExecThread needs a LinkedIn sign-in; Built In has no path that restricts to Canada; a16z, Sequoia, Bessemer, Lightspeed, Kleiner Perkins and First Round show scripts a captcha.
 
 ## Google and Meta careers
@@ -102,3 +102,26 @@ The résumé's file input is inside the same-origin `profileBuilder` iframe, so 
 ## Ashby's Location field doesn't find Montreal
 
 On Runway's Ashby form (2026-11-15) the Location autocomplete answered "No results" to "Montreal", "Montr" and "Montréal", though its geo lookups were sent. "Canada" is listed, and that's what Mauricio picked. On Ashby forms, type "Canada" first.
+
+## startup.jobs and Meta search quirks (2026-11-15)
+
+- startup.jobs: `?q=head%20of%20product&remote=true` returned VP-of-product cards, not head-of-product ones; "head of growth" and "vp product" returned what they asked for. Wait about 7 seconds after loading before reading cards.
+- Meta careers: with `offices[0]=Toronto, ON` the filter list showed only Montreal and Remote, Canada; Toronto was dropped. One result in all three.
+
+## 2026-11-18 browser sources (non-LinkedIn)
+
+- hiring.cafe: the location resets to the connection's country (Puerto Rico) on every address load, even with the search in the URL. Set Canada once (location button, remove the current one, type Canada, pick it, Apply), then change the query by retyping in the search box instead of navigating. Cards are plain text split on "See how many viewed or applied".
+- Lenny's Jobs: the Location dropdown needs a click on the checkbox beside "Canada" and "Canada (remote)"; typing and pressing Enter selects nothing. Typing twice doubles the text.
+- startup.jobs: `?q=head of product&remote=true` and `?q=vp product&remote=true` returned the same 26 VP-heavy cards; "head of growth" returned a different set.
+- Meta careers: the Toronto, ON office dropped out of the filter; only Montreal and Remote, Canada stayed.
+- hiring.cafe lists Aha!'s "VP, Product and UX" under the name "Roadmap"; the company's own page (aha.io) says all roles are filled.
+- Rippling board postings (ats.rippling.com) can return 404 to the helper's description fetch while aggregators still list them (Ambyint VP Product).
+
+## 2026-11-19 full hunt
+
+- hiring.cafe opened on United States this time (from Montreal), not the connection's country; check the "N jobs · N companies - <country>" line every run.
+- startup.jobs defaulted its location to Chicago with `remote=true` in the address; check the location chip before reading cards.
+- Lenny's Jobs listed 1Password's Director of Product, AI Growth under a new title, "Director of Agent Access". `scan.py` keeps only titles with product, growth or AI words, so a renamed role like this one is missed; compare Lenny's titles against applied jobs by company.
+- X Latest (`f=live`) for the hiring queries showed tweets back to Nov 12 a week later: few new posts a day, so most of the ~170 read were already old.
+- Cursor's Ashby board (`cursor`) now lists SpaceXSI roles (Grok, X), e.g. "Regional Director, AI Deployment, Federal".
+- ElevenLabs' board timed out in `scan.py` (one run; retry before changing anything). 11x answered NOT FOUND: it has moved boards or closed hiring.
