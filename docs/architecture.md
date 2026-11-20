@@ -9,7 +9,7 @@ data/<person>/
   profile.yaml          name, contact, default headline and summary, settings (pay floor, where they can work, searches)
   career.yaml           companies → positions → bullets; education, skills, courses
   cvs/<name>.yaml       one CV version each, plus the PDF that was sent
-  jobs/<company-title--source-id>.md   front matter: the job's facts, stage, history, answers; body: the whole posting (light Markdown when `jdFormat: md`)
+  jobs/<company-title--source-id>.md   front matter: the job's facts, stage, history, answers, warm route (`outreach`); body: the whole posting (light Markdown when `jdFormat: md`)
   stories/<slug>.md     a career story with numbers and their proof
   interviews/<date>-<company>-r<n>.md   one interview round: a brief before it, a review after it (+ .transcript.txt)
   interview-answers.md  best current answer per common question, and lines that landed (feeds tailoring and LinkedIn)
@@ -52,6 +52,8 @@ The hunt skill's scanner (`.claude/skills/fenix-hunt/scan.py`, Python standard l
 
 A job file's body is the posting itself, whole. When the job's `jdFormat` is `md` the body is light Markdown (the posting's section titles as `## ` headings, its lists as `- ` bullets, links with their addresses) and the job page draws it as such; without the flag the body is plain text and is drawn as written. Board roles get their body from the scanner: each board parser keeps the posting flattened (`text`, which the title and location filters read), and the roles that pass the title filter also get it as Markdown (`jd`, from `html_to_md` in `hunt_core.py`); `post_job.py` posts a role from the scan file to the save route, so the text does not pass through the session. LinkedIn postings are read in the browser by `linkedin_posting.js`, which builds the same Markdown from the page.
 
+A job's warm route (`outreach`, `lib/jobs/outreach.ts`) holds the people the fenix-warm-route skill found at the company, its drafts, and a log of what the person marked sent or replied, each entry a copy of the message so a later check can replace the drafts. `/api/p/<p>/jobs/<id>/outreach` refuses drafts with a number the career record and stories don't back, and its GET adds the ask-first wait (2 business days), the same company's earlier asks and the month's LinkedIn people searches and noted invites. A job with 100+ applicants, a finished check that found nobody and fit under 85 shows as a long shot.
+
 Three text fields carry the session's judgment and are written one point per line with a short label (`Pay: …`): `whyGood`, `redFlags` and `jdSummary` (what the role owns, who it reports to, the must-haves). `lib/jobs/notes.ts` splits them into list items for the job page; a value on a single line is drawn as a paragraph, which is how jobs saved before this format look.
 
 ## The number rule
@@ -60,4 +62,4 @@ Three text fields carry the session's judgment and are written one point per lin
 
 ## Claude Code
 
-The skills in `.claude/skills/` hold the judgment work: onboarding, stories, interviews, designs, hunting, applying, LinkedIn. They write through the API or `pnpm fenix <command>`, except memory, stories, interviews and personal templates, which they write directly and then check with `pnpm check:data`. The session-start hook prints who has a profile and loads one person's memory index.
+The skills in `.claude/skills/` hold the judgment work: onboarding, stories, interviews, designs, hunting, warm routes, applying, LinkedIn. They write through the API or `pnpm fenix <command>`, except memory, stories, interviews and personal templates, which they write directly and then check with `pnpm check:data`. The session-start hook prints who has a profile and loads one person's memory index.

@@ -9,7 +9,8 @@ import { jobInputSchema } from "../lib/jobs/schema";
 import { boardDate } from "../lib/jobs/posted-date";
 import { parseNotes, summaryItems } from "../lib/jobs/notes";
 import { jobTabs, pickTab } from "../lib/jobs/tabs";
-import { addLogEvent, askStatus, contactId, draftId, isLongShot, notesSentThisMonth, searchesThisMonth, undoLogEvent, unbackedInDrafts } from "../lib/jobs/outreach";
+import { addLogEvent, askStatus, contactId, draftId, isLongShot, notesSentThisMonth, searchesThisMonth, undoLogEvent } from "../lib/jobs/outreach";
+import { unbackedInDrafts } from "../lib/store/claims";
 import { outreachSchema } from "../lib/store/schemas";
 
 const ANA = { id: "li:/in/ana-ruiz", name: "Ana Ruiz", relation: "first_degree", evidence: "people search, 1st" } as const;

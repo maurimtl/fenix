@@ -24,8 +24,9 @@ Localhost-only, no auth. Start with `README.md`; the design is in `docs/architec
 - **Career record** (`career.yaml`, `profile.yaml`) = the fixed truth: profile, positions with bullets, education, skills, courses. Edited rarely.
 - **CV version** (`cvs/*.yaml`) = one tailored CV: overrides the headline/summary, picks and rewords bullets, picks skills, names a template. Never changes the career record.
 - **Hunt state** (`hunt/seen.yaml`): the roles and posts the hunt has already judged, written through `/api/p/<person>/hunt`.
+- **Warm route** (`outreach` on a job): people at the company, drafts the person sends, and a log of what went out (each entry a copy of the message), written by the fenix-warm-route skill through `/api/p/<person>/jobs/<id>/outreach`; the job page's Warm route tab marks drafts sent or replied. Claude never sends, connects or messages.
 - **Jobs** (`jobs/*.md`), **stories** (`stories/*.md`), **interviews** (`interviews/*.md`, one per round, plus `interview-answers.md`), **memory** (`memory/`), **templates** (`templates/`).
-- **Number rule:** every number in a CV version or LinkedIn draft must already be in the career record or a story (`pnpm check:claims`).
+- **Number rule:** every number in a CV version, LinkedIn draft or warm-route draft must already be in the career record or a story (`pnpm check:claims`; the outreach route refuses an unbacked draft).
 
 ## Writing data
 

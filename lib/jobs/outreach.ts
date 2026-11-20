@@ -1,5 +1,4 @@
 import type { OutreachContact, OutreachDraft, OutreachRecord } from "@/lib/store/schemas";
-import { numberTokens } from "@/lib/store/claims";
 
 type Channel = OutreachDraft["channel"];
 type Event = "sent" | "replied";
@@ -111,11 +110,3 @@ export const searchesThisMonth = (all: (OutreachRecord | null | undefined)[], no
 /** Connection notes marked sent this calendar month; LinkedIn's own counter wins when the skill can read it. */
 export const notesSentThisMonth = (all: (OutreachRecord | null | undefined)[], now: Date) =>
   all.reduce((n, o) => n + (o?.log ?? []).filter((l) => l.event === "sent" && l.channel === "linkedin_connect" && sameMonth(l.at, now)).length, 0);
-
-/** Numbers in drafts that the career record and stories don't back. No sources: every number is unbacked. */
-export function unbackedInDrafts(drafts: { id: string; subject?: string | null; text: string }[], sources: Set<string> | null) {
-  const hits: { draftId: string; token: string }[] = [];
-  for (const d of drafts)
-    for (const { token, key } of numberTokens(`${d.subject ?? ""}\n${d.text}`)) if (!sources?.has(key)) hits.push({ draftId: d.id, token });
-  return hits;
-}

@@ -11,8 +11,8 @@ import { CLOSED_REASON_LABEL, STAGE_LABEL } from "./format";
 import { defaultTemplateId } from "@/lib/templates/registry";
 import type { Overrides } from "@/lib/resume/schema";
 import type { JobInput, OutreachPut } from "./schema";
-import { addLogEvent, askStatus, notesSentThisMonth, searchesThisMonth, undoLogEvent, unbackedInDrafts } from "./outreach";
-import { profileSources } from "@/lib/store/claims";
+import { addLogEvent, askStatus, notesSentThisMonth, searchesThisMonth, undoLogEvent } from "./outreach";
+import { profileSources, unbackedInDrafts } from "@/lib/store/claims";
 
 // Once a job reaches CV_READY or later, re-runs never move it back.
 const AGENT_STAGES: JobStage[] = ["FOUND", "SHORTLISTED", "FILTERED_OUT"];

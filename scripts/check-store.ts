@@ -198,6 +198,18 @@ await check("a job without a warm route still loads", async () => {
   await files.writeAtomic(profilePath("w", "jobs", "acme.md"), files.stringifyFrontMatter({ data: job, body: "" }));
   assert.deepEqual(await validateProfile("w"), []);
 });
+await check("an unbacked number blocks in an unsent warm-route draft and is only listed once sent", async () => {
+  const draft = { id: "li:/in/ana#linkedin_message", contactId: "li:/in/ana", channel: "linkedin_message", text: "I tripled revenue (3x) and grew signups 47%." };
+  const outreach = { checkedAt: D, contacts: [{ id: "li:/in/ana", name: "Ana", relation: "first_degree", evidence: "x" }], drafts: [draft] };
+  await files.writeAtomic(profilePath("w", "jobs", "acme.md"), files.stringifyFrontMatter({ data: { ...job, outreach }, body: "" }));
+  assert.deepEqual(
+    (await validateProfile("w")).map((i) => [i.problem, !!i.warning]),
+    [['warm route draft: "47%" is not in the career record or a story', false]],
+  );
+  const sent = { ...outreach, log: [{ id: `${draft.id}@sent`, draftId: draft.id, event: "sent", at: D, to: "Ana", channel: "linkedin_message", text: draft.text }] };
+  await files.writeAtomic(profilePath("w", "jobs", "acme.md"), files.stringifyFrontMatter({ data: { ...job, outreach: sent }, body: "" }));
+  assert.deepEqual((await validateProfile("w")).map((i) => !!i.warning), [true]);
+});
 await check("a CV naming a missing bullet is reported with both", async () => {
   await files.writeAtomic(profilePath("v", "jobs", "acme.md"), files.stringifyFrontMatter({ data: job, body: "" }));
   await files.writeAtomic(profilePath("v", "cvs", "acme.yaml"), files.toYaml({

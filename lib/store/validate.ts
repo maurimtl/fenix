@@ -25,7 +25,7 @@ import {
   type ProfileRecord,
   type StoryRecord,
 } from "./schemas";
-import { claimKey, inventedNumbers, numberTokens, readClaimsBaseline, sourceNumbers } from "./claims";
+import { claimKey, inventedNumbers, numberTokens, readClaimsBaseline, sourceNumbers, unbackedInDrafts } from "./claims";
 import { INTERVIEW_ANSWERS_FILE, ROUND_SLUG } from "./interviews";
 
 /** A warning is listed but doesn't fail the check. */
@@ -201,6 +201,13 @@ export async function validateProfile(profile: string, counter = { n: 0 }): Prom
     for (const a of job.answers) if (a.story) storyRefs.push({ file: rel(f), slug: a.story });
     const applied = SENT_STAGES.has(job.stage) || job.stageHistory.some((h) => SENT_STAGES.has(h.stage));
     if (job.cv && applied) sentCvIds.add(job.cv);
+    // A draft not yet sent can still be reworded, so its number blocks; a sent one is only listed.
+    const o = job.outreach;
+    if (o && sources) {
+      const sent = new Set(o.log.filter((l) => l.event === "sent").map((l) => l.draftId));
+      for (const h of unbackedInDrafts(o.drafts, sources))
+        issues.push({ file: rel(f), problem: `warm route draft: "${h.token}" ${UNBACKED}`, warning: sent.has(h.draftId) });
+    }
   }
 
   const cvIds = new Set<string>();
