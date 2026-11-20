@@ -6,3 +6,10 @@ export const FX_TO_USD: Record<string, number> = {
   EUR: 1.08,
   GBP: 1.27,
 };
+
+/** The currency pay is posted in for each home country Fenix knows. */
+export const HOME_CURRENCY: Record<string, string> = {
+  CA: "CAD",
+  US: "USD",
+  GB: "GBP",
+};

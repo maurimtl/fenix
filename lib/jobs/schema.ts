@@ -29,7 +29,7 @@ export const jobInputSchema = z
 
     // "canada_ok" is the old spelling, still accepted from callers and stored as "country_ok".
     remoteVerdict: z
-      .enum(["country_ok", "canada_ok", "sponsorship_offered", "us_only", "onsite", "unclear"])
+      .enum(["country_ok", "canada_ok", "sponsorship_offered", "home_onsite", "exception_ok", "us_only", "onsite", "unclear"])
       .transform((v) => (v === "canada_ok" ? "country_ok" : v)),
     remoteEvidence: text(2000).nullish(),
     remoteEvidenceUrl: z.url().max(2000).nullish(),

@@ -17,7 +17,15 @@ export const STAGES = [
   "CLOSED",
   "FILTERED_OUT",
 ] as const;
-export const REMOTE_VERDICTS = ["country_ok", "sponsorship_offered", "us_only", "onsite", "unclear"] as const;
+export const REMOTE_VERDICTS = [
+  "country_ok",
+  "sponsorship_offered",
+  "home_onsite",
+  "exception_ok",
+  "us_only",
+  "onsite",
+  "unclear",
+] as const;
 export const COMP_SOURCES = ["posting", "company_site", "estimate", "unknown"] as const;
 export const POSTED_SOURCES = ["board", "listing"] as const;
 export const STAGE_SET_BY = ["agent", "user"] as const;
@@ -25,6 +33,8 @@ export const CLOSED_REASONS = ["rejected", "passed", "low_fit", "fell_off", "pos
 
 export const settingsSchema = z.looseObject({
   floorUsd: z.number().int().nonnegative(),
+  /** Floor for on-site roles in the home country, or pay posted in its currency; unset means floorUsd everywhere. */
+  homeFloorUsd: z.number().int().nonnegative().nullish(),
   strongMatchFit: z.number().int().min(0).max(100).default(75),
   /** ISO 3166 alpha-2 country the person lives and works in, e.g. "CA". */
   homeCountry: z.string().length(2),

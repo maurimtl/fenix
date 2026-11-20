@@ -1,5 +1,5 @@
 import type { Settings } from "@/lib/store/schemas";
-import { FX_TO_USD } from "./config";
+import { FX_TO_USD, HOME_CURRENCY } from "./config";
 import { postingAgeDays, STALE_DAYS } from "./freshness";
 import type { CompSource, JobStage, RemoteVerdict } from "./types";
 
@@ -28,9 +28,19 @@ export function toUsd(amount: number, currency: string | null | undefined): numb
 
 const DEFAULT_STRONG_FIT = 75;
 
+type FloorSettings = Pick<Settings, "floorUsd"> & { homeFloorUsd?: number | null; homeCountry?: string };
+
+/** The home floor for on-site work at home or pay in the home currency; floorUsd for everything else. */
+export function floorFor(f: { remoteVerdict: RemoteVerdict; currency?: string | null }, s: FloorSettings): number {
+  if (s.homeFloorUsd == null) return s.floorUsd;
+  const homeCurrency = s.homeCountry ? HOME_CURRENCY[s.homeCountry.toUpperCase()] : undefined;
+  const paidAtHome = !!homeCurrency && homeCurrency !== "USD" && (f.currency ?? "").toUpperCase() === homeCurrency;
+  return f.remoteVerdict === "home_onsite" || paidAtHome ? s.homeFloorUsd : s.floorUsd;
+}
+
 export function classify(
   f: JobFacts,
-  settings: Pick<Settings, "floorUsd"> & { strongMatchFit?: number },
+  settings: FloorSettings & { strongMatchFit?: number },
   now: Date = new Date(),
 ): Classification {
   const top = f.compMax ?? f.compMin;
@@ -42,7 +52,7 @@ export function classify(
   if (f.remoteVerdict === "us_only" || f.remoteVerdict === "onsite") {
     return { stage: "FILTERED_OUT", filterReason: `remote:${f.remoteVerdict}`, needsCheck: [], baseMaxUsd, compSource };
   }
-  if (compConfirmed && baseMaxUsd! < settings.floorUsd) {
+  if (compConfirmed && baseMaxUsd! < floorFor(f, settings)) {
     return { stage: "FILTERED_OUT", filterReason: `comp:${baseMaxUsd}`, needsCheck: [], baseMaxUsd, compSource };
   }
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { classify } from "../lib/jobs/classify";
+import { classify, floorFor } from "../lib/jobs/classify";
 import { jobPatchSchema } from "../lib/jobs/schema";
 import { formatComp, noReplyDays, stageDateLabel } from "../lib/jobs/format";
 import { stageEnteredAt } from "../lib/store/jobs";
@@ -82,6 +82,40 @@ try {
 } catch (e) {
   failed++;
   console.log(`FAIL two-profile case\n${(e as Error).message}`);
+}
+// Literal Canadian settings: 250k anywhere, 200k for on-site in Canada or pay in CAD.
+const HOME = { floorUsd: 250_000, homeFloorUsd: 200_000, homeCountry: "CA" };
+const floorCases: [string, Parameters<typeof classify>[0], Parameters<typeof classify>[1], { stage: string; filterReason: string | null }][] = [
+  ["home_onsite at 190k USD → filtered on the home floor", { compMax: 190000, currency: "USD", compSource: "posting", remoteVerdict: "home_onsite" }, HOME, { stage: "FILTERED_OUT", filterReason: "comp:190000" }],
+  ["home_onsite at 210k USD → shortlisted", { compMax: 210000, currency: "USD", compSource: "posting", remoteVerdict: "home_onsite" }, HOME, { stage: "SHORTLISTED", filterReason: null }],
+  ["country_ok at 280k CAD (201,600 USD) → shortlisted", { compMax: 280000, currency: "CAD", compSource: "posting", remoteVerdict: "country_ok" }, HOME, { stage: "SHORTLISTED", filterReason: null }],
+  ["country_ok at 240k USD → filtered on the US floor", { compMax: 240000, currency: "USD", compSource: "posting", remoteVerdict: "country_ok" }, HOME, { stage: "FILTERED_OUT", filterReason: "comp:240000" }],
+  ["exception_ok at 300k USD → shortlisted", { compMax: 300000, currency: "USD", compSource: "posting", remoteVerdict: "exception_ok" }, HOME, { stage: "SHORTLISTED", filterReason: null }],
+  ["exception_ok at 240k USD → filtered on the US floor", { compMax: 240000, currency: "USD", compSource: "posting", remoteVerdict: "exception_ok" }, HOME, { stage: "FILTERED_OUT", filterReason: "comp:240000" }],
+  ["onsite at 300k with a home floor → still filtered on remote", { compMax: 300000, currency: "USD", compSource: "posting", remoteVerdict: "onsite" }, HOME, { stage: "FILTERED_OUT", filterReason: "remote:onsite" }],
+  ["us_only at 300k with a home floor → still filtered on remote", { compMax: 300000, currency: "USD", compSource: "posting", remoteVerdict: "us_only" }, HOME, { stage: "FILTERED_OUT", filterReason: "remote:us_only" }],
+  ["no homeFloorUsd: 280k CAD uses floorUsd → filtered", { compMax: 280000, currency: "CAD", compSource: "posting", remoteVerdict: "country_ok" }, { floorUsd: 250_000, homeCountry: "CA" }, { stage: "FILTERED_OUT", filterReason: "comp:201600" }],
+  ["home_onsite with unknown pay → found, comp_unknown", { compMax: null, currency: null, compSource: "unknown", remoteVerdict: "home_onsite" }, HOME, { stage: "FOUND", filterReason: null }],
+];
+for (const [name, input, settings, expected] of floorCases) {
+  try {
+    const c = classify(input, settings);
+    assert.deepEqual({ stage: c.stage, filterReason: c.filterReason }, expected);
+    console.log(`ok   ${name}`);
+  } catch (e) {
+    failed++;
+    console.log(`FAIL ${name}\n${(e as Error).message}`);
+  }
+}
+try {
+  assert.equal(floorFor({ remoteVerdict: "home_onsite", currency: "USD" }, HOME), 200000);
+  assert.equal(floorFor({ remoteVerdict: "country_ok", currency: "cad" }, HOME), 200000);
+  assert.equal(floorFor({ remoteVerdict: "country_ok", currency: "USD" }, HOME), 250000);
+  assert.equal(floorFor({ remoteVerdict: "country_ok", currency: "USD" }, { floorUsd: 250_000, homeFloorUsd: 200_000, homeCountry: "US" }), 250000);
+  console.log("ok   floorFor: home verdict or home currency gets the home floor; USD never counts as a home currency");
+} catch (e) {
+  failed++;
+  console.log(`FAIL floorFor\n${(e as Error).message}`);
 }
 // Pinned here rather than in package.json so a direct run gets the same local days; Node reads TZ on each Date use.
 process.env.TZ = "America/Toronto";
@@ -422,6 +456,6 @@ for (const [name, run] of extra) {
     console.log(`FAIL ${name}\n${(e as Error).message}`);
   }
 }
-const total = cases.length + 1 + extra.length;
+const total = cases.length + 1 + floorCases.length + 1 + extra.length;
 console.log(`${total - failed}/${total} passed`);
 process.exit(failed ? 1 : 0);

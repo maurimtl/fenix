@@ -60,10 +60,14 @@ export function remoteLabel(v: RemoteVerdict, countryName: string): string {
       return `Remote, ${countryName} OK`;
     case "sponsorship_offered":
       return "Sponsors visas";
+    case "home_onsite":
+      return `On-site or hybrid in ${countryName}`;
+    case "exception_ok":
+      return "On-site, covered by an exception";
     case "us_only":
       return "US residents only";
     case "onsite":
-      return "On-site or hybrid";
+      return `On-site or hybrid outside ${countryName}`;
     case "unclear":
       return "Remote, region unclear";
   }
@@ -93,6 +97,8 @@ export const usdK = (usd: number) => `$${Math.round(usd / 1000)}k`;
 export const REMOTE_TONE: Record<RemoteVerdict, "pass" | "fail" | "check"> = {
   country_ok: "pass",
   sponsorship_offered: "pass",
+  home_onsite: "pass",
+  exception_ok: "pass",
   us_only: "fail",
   onsite: "fail",
   unclear: "check",
