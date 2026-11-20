@@ -27,6 +27,7 @@ export function BoardControls({ base, view, shown, total }: { base: string; view
       </nav>
       <form className={`board-range${custom ? " board-range-active" : ""}`} action={base} method="get">
         {view.sort !== "best" && <input type="hidden" name="sort" value={view.sort} />}
+        {view.dir && <input type="hidden" name="dir" value={view.dir} />}
         <label>
           From <input type="date" name="from" defaultValue={view.from ?? ""} />
         </label>

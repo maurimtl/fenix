@@ -10,7 +10,7 @@ import { BOARD_STAGES, CLOSED_REASON_LABEL, STAGE_LABEL, formatComp, remoteLabel
 import type { JobStage } from "@/lib/jobs/types";
 import { getSettings } from "@/lib/store/profiles";
 import { pageProfile } from "@/lib/http";
-import { filterBoard, parseBoardView, sortColumn, viewHref, type SearchParams } from "@/lib/jobs/board-view";
+import { filterBoard, NATURAL_DIR, parseBoardView, sortColumn, viewHref, type BoardSort, type BoardView, type SearchParams } from "@/lib/jobs/board-view";
 import { pagePath } from "@/lib/profile-url";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export default async function StageList({
   const view = parseBoardView(await searchParams, now);
   const [jobs, filtered, settings] = await Promise.all([listJobs(profile, false), countFiltered(profile), getSettings(profile)]);
   const inStage = jobs.filter((j) => j.stage === stage);
-  const rows = sortColumn(filterBoard(inStage, view), view.sort);
+  const rows = sortColumn(filterBoard(inStage, view), view.sort, view.dir);
   const base = pagePath(profile, `/jobs/stage/${stage}`);
 
   return (
@@ -52,13 +52,14 @@ export default async function StageList({
             <p>No jobs in {STAGE_LABEL[stage]} for these dates.</p>
           </div>
         ) : (
-          <table className="ledger">
+          <table className="ledger ledger-stage">
             <thead>
               <tr>
-                <th scope="col">Role</th>
-                <th scope="col">Pay</th>
-                <th scope="col">Remote</th>
-                <th scope="col">Days in stage</th>
+                <SortHeader base={base} view={view} sort="role" label="Role" />
+                <SortHeader base={base} view={view} sort="pay" label="Pay" />
+                <SortHeader base={base} view={view} sort="fit" label="Fit" />
+                <SortHeader base={base} view={view} sort="remote" label="Remote" />
+                <SortHeader base={base} view={view} sort="days" label="Days in stage" />
                 {stage === "CLOSED" && <th scope="col">Reason</th>}
                 <th scope="col"><span className="sr-only">Stage</span></th>
               </tr>
@@ -72,6 +73,7 @@ export default async function StageList({
                     <NoReplyTag job={j} now={now} />
                   </td>
                   <td className="money">{formatComp(j)}</td>
+                  <td className="num">{j.fitScore ?? "–"}</td>
                   <td>{remoteLabel(j.remoteVerdict, settings.homeCountryName)}</td>
                   <td className="muted">{Math.floor((now.getTime() - j.stageEnteredAt.getTime()) / 86_400_000)}</td>
                   {stage === "CLOSED" && <td>{j.closedReason ? CLOSED_REASON_LABEL[j.closedReason] : "No reason set"}</td>}
@@ -83,5 +85,29 @@ export default async function StageList({
         )}
       </main>
     </>
+  );
+}
+
+/** A column header that sorts by its column; clicking the sorted column again flips the order. Days in stage uses Newest/Oldest first. */
+function SortHeader({ base, view, sort, label }: { base: string; view: BoardView; sort: BoardSort | "days"; label: string }) {
+  let href: string;
+  let shown: "asc" | "desc" | null;
+  if (sort === "days") {
+    shown = view.sort === "newest" ? "asc" : view.sort === "oldest" ? "desc" : null;
+    href = viewHref(base, view, { sort: view.sort === "newest" ? "oldest" : "newest" });
+  } else {
+    const natural = NATURAL_DIR[sort]!;
+    const current = view.dir ?? natural;
+    shown = view.sort === sort ? current : null;
+    const next = shown ? (current === "asc" ? "desc" : "asc") : natural;
+    href = viewHref(base, view, { sort, dir: next });
+  }
+  return (
+    <th scope="col" aria-sort={shown === "asc" ? "ascending" : shown === "desc" ? "descending" : undefined}>
+      <Link href={href} className="sort-head">
+        {label}
+        {shown && <span aria-hidden="true">{shown === "asc" ? " ↑" : " ↓"}</span>}
+      </Link>
+    </th>
   );
 }

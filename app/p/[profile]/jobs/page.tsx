@@ -71,7 +71,7 @@ export default async function JobsBoard({
             }}
           >
             {BOARD_STAGES.map((stage) => {
-              const col = sortColumn(shown.filter((j) => j.stage === stage), view.sort);
+              const col = sortColumn(shown.filter((j) => j.stage === stage), view.sort, view.dir);
               return (
                 <section key={stage} className={`lane${col.length === 0 ? " lane-empty" : ""}`} aria-label={STAGE_LABEL[stage]}>
                   <header className="lane-head">

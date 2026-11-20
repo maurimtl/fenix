@@ -157,6 +157,48 @@ const extra: [string, () => void][] = [
     assert.equal(viewHref("/jobs", parseBoardView({ sort: "newest", since: "7d" }, NOW), { sort: "best" }), "/jobs?since=7d")],
   ["board: a preset link drops a custom range", () =>
     assert.equal(viewHref("/jobs", parseBoardView({ sort: "oldest", from: "2026-11-01", to: "2026-11-05" }, NOW), { since: "7d" }), "/jobs?sort=oldest&since=7d")],
+  ["board: fit sorts highest first, missing fit last, then flips", () => {
+    const jobs = [
+      { id: "a", fitScore: 55, ...at("2026-11-02T12:00:00Z") },
+      { id: "b", fitScore: null, ...at("2026-11-03T12:00:00Z") },
+      { id: "c", fitScore: 80, ...at("2026-11-04T12:00:00Z") },
+      { id: "d", fitScore: 55, ...at("2026-11-05T12:00:00Z") },
+    ];
+    assert.deepEqual(sortColumn(jobs, "fit").map((j) => j.id), ["c", "a", "d", "b"]);
+    assert.deepEqual(sortColumn(jobs, "fit", "asc").map((j) => j.id), ["a", "d", "c", "b"]);
+  }],
+  ["board: pay sorts by the USD top, unknown pay last", () => {
+    const jobs = [
+      { id: "a", baseMaxUsd: 250000, ...at("2026-11-02T12:00:00Z") },
+      { id: "b", baseMaxUsd: null, ...at("2026-11-03T12:00:00Z") },
+      { id: "c", baseMaxUsd: 436000, ...at("2026-11-04T12:00:00Z") },
+    ];
+    assert.deepEqual(sortColumn(jobs, "pay").map((j) => j.id), ["c", "a", "b"]);
+  }],
+  ["board: role sorts by company then title, A to Z", () => {
+    const jobs = [
+      { id: "a", company: "RBC", title: "Sr Director", ...at("2026-11-02T12:00:00Z") },
+      { id: "b", company: "method CRM", title: "Director", ...at("2026-11-03T12:00:00Z") },
+      { id: "c", company: "Method CRM", title: "Assistant", ...at("2026-11-04T12:00:00Z") },
+    ];
+    assert.deepEqual(sortColumn(jobs, "role").map((j) => j.id), ["c", "b", "a"]);
+  }],
+  ["board: remote sorts passing verdicts before failing ones", () => {
+    const jobs = [
+      { id: "a", remoteVerdict: "onsite", ...at("2026-11-02T12:00:00Z") },
+      { id: "b", remoteVerdict: "unclear", ...at("2026-11-03T12:00:00Z") },
+      { id: "c", remoteVerdict: "country_ok", ...at("2026-11-04T12:00:00Z") },
+    ];
+    assert.deepEqual(sortColumn(jobs, "remote").map((j) => j.id), ["c", "b", "a"]);
+  }],
+  ["board: sort and dir parse and round-trip; a natural dir stays out of the address", () => {
+    const v = parseBoardView({ sort: "fit", dir: "asc", since: "7d" }, NOW);
+    assert.deepEqual([v.sort, v.dir], ["fit", "asc"]);
+    assert.equal(viewHref("/s", v, { sort: "fit", dir: "desc" }), "/s?sort=fit&since=7d");
+    assert.equal(viewHref("/s", v, { sort: "newest" }), "/s?sort=newest&since=7d");
+    assert.equal(parseBoardView({ sort: "newest", dir: "asc" }, NOW).dir, null);
+    assert.equal(parseBoardView({ sort: "bogus" }, NOW).sort, "best");
+  }],
   ["board: All drops every filter", () =>
     assert.equal(viewHref("/jobs", parseBoardView({ since: "30d" }, NOW), { since: null }), "/jobs")],
   ["board: N of M come from the same list", () => {

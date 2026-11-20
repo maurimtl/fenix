@@ -1,9 +1,12 @@
-export type BoardSort = "best" | "newest" | "oldest";
+export type BoardSort = "best" | "newest" | "oldest" | "fit" | "pay" | "role" | "remote";
+export type SortDir = "asc" | "desc";
 export type BoardPreset = "7d" | "30d";
 export type SearchParams = Record<string, string | string[] | undefined>;
 
 export type BoardView = {
   sort: BoardSort;
+  /** Only for the column sorts (fit, pay, role, remote); null means the column's natural order. */
+  dir: SortDir | null;
   since: BoardPreset | null;
   from: string | null;
   to: string | null;
@@ -13,7 +16,18 @@ export type BoardView = {
   rejected: boolean;
 };
 
-export const SORT_LABEL: Record<BoardSort, string> = { best: "Best match", newest: "Newest first", oldest: "Oldest first" };
+export const SORT_LABEL: Record<BoardSort, string> = {
+  best: "Best match",
+  newest: "Newest first",
+  oldest: "Oldest first",
+  fit: "Fit",
+  pay: "Pay",
+  role: "Role",
+  remote: "Remote",
+};
+const SORTS: BoardSort[] = ["best", "newest", "oldest", "fit", "pay", "role", "remote"];
+/** Highest first for numbers, A to Z for text. */
+export const NATURAL_DIR: Partial<Record<BoardSort, SortDir>> = { fit: "desc", pay: "desc", role: "asc", remote: "asc" };
 export const PRESET_LABEL: Record<BoardPreset, string> = { "7d": "Last 7 days", "30d": "Last 30 days" };
 const PRESET_DAYS: Record<BoardPreset, number> = { "7d": 7, "30d": 30 };
 
@@ -35,8 +49,10 @@ const endOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(
 
 export function parseBoardView(sp: SearchParams, now: Date): BoardView {
   const sortRaw = first(sp.sort);
-  const sort: BoardSort = sortRaw === "newest" || sortRaw === "oldest" ? sortRaw : "best";
-  const all: BoardView = { sort, since: null, from: null, to: null, window: null, rejected: false };
+  const sort: BoardSort = SORTS.includes(sortRaw as BoardSort) ? (sortRaw as BoardSort) : "best";
+  const dirRaw = first(sp.dir);
+  const dir: SortDir | null = NATURAL_DIR[sort] && (dirRaw === "asc" || dirRaw === "desc") ? dirRaw : null;
+  const all: BoardView = { sort, dir, since: null, from: null, to: null, window: null, rejected: false };
   const rejected: BoardView = { ...all, rejected: true };
 
   const since = first(sp.since);
@@ -67,18 +83,45 @@ export function filterBoard<T extends { stageEnteredAt: Date }>(jobs: T[], view:
   return jobs.filter((j) => inWindow(j, view));
 }
 
-// "best" keeps the order the jobs came in; the date sorts are stable, so ties keep that order too.
-export function sortColumn<T extends { stageEnteredAt: Date }>(jobs: T[], sort: BoardSort): T[] {
-  if (sort === "best") return jobs;
-  const dir = sort === "newest" ? -1 : 1;
-  return [...jobs].sort((a, b) => dir * (a.stageEnteredAt.getTime() - b.stageEnteredAt.getTime()));
+type Sortable = {
+  stageEnteredAt: Date;
+  fitScore?: number | null;
+  baseMaxUsd?: number | null;
+  title?: string;
+  company?: string;
+  remoteVerdict?: string;
+};
+
+const REMOTE_ORDER = ["country_ok", "sponsorship_offered", "home_onsite", "exception_ok", "unclear", "us_only", "onsite"];
+
+function sortKey(j: Sortable, sort: BoardSort): number | string | null {
+  if (sort === "fit") return j.fitScore ?? null;
+  if (sort === "pay") return j.baseMaxUsd ?? null;
+  if (sort === "role") return `${j.company ?? ""}\u0000${j.title ?? ""}`.toLocaleLowerCase();
+  if (sort === "remote") return j.remoteVerdict ? REMOTE_ORDER.indexOf(j.remoteVerdict) : null;
+  return j.stageEnteredAt.getTime();
 }
 
-type ViewChange = { sort?: BoardSort; since?: BoardPreset | null; from?: string | null; to?: string | null };
+// "best" keeps the order the jobs came in. The other sorts are stable, so ties keep that order; a missing fit or pay goes last either way.
+export function sortColumn<T extends Sortable>(jobs: T[], sort: BoardSort, dir: SortDir | null = null): T[] {
+  if (sort === "best") return jobs;
+  const d = sort === "newest" ? "desc" : sort === "oldest" ? "asc" : (dir ?? NATURAL_DIR[sort] ?? "asc");
+  const sign = d === "desc" ? -1 : 1;
+  return [...jobs].sort((a, b) => {
+    const ka = sortKey(a, sort);
+    const kb = sortKey(b, sort);
+    if (ka === null || kb === null) return ka === kb ? 0 : ka === null ? 1 : -1;
+    if (typeof ka === "string" || typeof kb === "string") return sign * String(ka).localeCompare(String(kb));
+    return sign * (ka - kb);
+  });
+}
+
+type ViewChange = { sort?: BoardSort; dir?: SortDir | null; since?: BoardPreset | null; from?: string | null; to?: string | null };
 
 /** A link to the board with one part of the view changed; a preset and a custom range replace each other. */
 export function viewHref(base: string, view: BoardView, change: ViewChange): string {
-  const next = { sort: view.sort, since: view.since, from: view.from, to: view.to, ...change };
+  const next = { sort: view.sort, dir: view.dir, since: view.since, from: view.from, to: view.to, ...change };
+  if ("sort" in change && !("dir" in change)) next.dir = null;
   if ("since" in change) {
     next.from = null;
     next.to = null;
@@ -86,6 +129,7 @@ export function viewHref(base: string, view: BoardView, change: ViewChange): str
   if ("from" in change || "to" in change) next.since = null;
   const qs = new URLSearchParams();
   if (next.sort !== "best") qs.set("sort", next.sort);
+  if (next.dir && next.dir !== NATURAL_DIR[next.sort]) qs.set("dir", next.dir);
   if (next.since) qs.set("since", next.since);
   if (next.from) qs.set("from", next.from);
   if (next.to) qs.set("to", next.to);
