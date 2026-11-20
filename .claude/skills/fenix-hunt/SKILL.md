@@ -29,17 +29,17 @@ One Fenix profile per run, `<p>` below (a folder in `data/`). If there's only on
 ## Two kinds of run
 
 - **Full hunt** ("run a hunt"): everything below, in this order: script sources, LinkedIn jobs, similar jobs, hiring posts, Lenny's Jobs, remote-job boards, startup boards, Google and Meta, closed postings, CV drafting, report.
-- **Fresh pass** ("run a fresh pass"): only the steps that find new postings fast: script sources, the LinkedIn past-24-hours pass, hiring posts. Meant for the days between full hunts. Same rules, smaller limits.
+- **Fresh pass** ("run a fresh pass"): only the steps that find new postings fast: script sources, the LinkedIn past-24-hours and under-10-applicants passes, hiring posts. Meant for the days between full hunts. Same rules, smaller limits.
 
 ## Bounds per run
 
 | | Full hunt | Fresh pass |
 |---|---|---|
 | Script sources (`scan.py`) | once; every role it prints is judged, with no limit (no page loads) | the same |
-| LinkedIn past-24-hours pass | every saved query for the home country, page 1 | the same |
-| LinkedIn under-10-applicants pass | every saved query for the home country, page 1 | skipped |
+| LinkedIn past-24-hours pass | every saved query for the home country: page 1, then the next page while the last one was full (25 cards), up to 4 | the same |
+| LinkedIn under-10-applicants pass | every saved query for the home country, past week: page 1, then the next page while the last one was full, up to 4 | the same |
 | LinkedIn saved queries as written | **every** query in `settings.queries`, ≤ 4 result pages each (100 cards) | skipped |
-| Postings opened in the browser (all sources) | ≤ 100 | ≤ 30 |
+| Postings opened in the browser (all sources) | ≤ 100 | ≤ 50 |
 | Company-site visits | ≤ 30 | ≤ 10 |
 | Similar jobs on LinkedIn | ≤ 10 source postings, the "More jobs" block of each; the pages opened count toward the row above | skipped |
 | Hiring-post searches | 5 on LinkedIn, 5 on X, about 30 posts read in each | the same |
@@ -79,8 +79,8 @@ Queries: **every** query in the person's `settings.queries`, in order; none is s
 
 Applying early matters (the person's scale is in `hunt-profile.md`), so run the searches in this order:
 
-1. **Past 24 hours:** every saved query for the person's own country with `f_TPR=r86400`, page 1 only.
-2. **Under 10 applicants:** the same queries with `f_EA=true` in place of `f_TPR` (keep `geoId`), page 1 only. This is LinkedIn's "Under 10 applicants" filter; it surfaces roles few people have seen.
+1. **Past 24 hours:** every saved query for the person's own country with `f_TPR=r86400`. Read page 1; while the page just read had 25 cards, read the next (`start=25`, `50`, `75`), up to 4 pages.
+2. **Under 10 applicants:** the same queries with `f_EA=true&f_TPR=r604800` (keep `geoId`), paged the same way, up to 4 pages. This is LinkedIn's "Under 10 applicants" filter; it surfaces roles few people have seen, and these are the ones a cold application can still land (crowded postings, 100+ applicants, mostly need a referral). Paging tested 2026-11-20: page 2 held 25 new cards.
 3. **The saved queries as written** (past week or past month), up to 4 pages each.
 
 From all three, build one candidate list (id, title, company, location, pay, age), drop the known ids, and open postings **youngest first**: hours before days, days before weeks, a card with no age last. When the opened-postings bound runs out, the unread candidates are the oldest ones; say how many were left and how old.
@@ -247,6 +247,8 @@ A value written on one line is drawn as a paragraph, which is how jobs saved bef
 
 ## CV drafting (strong matches only)
 
+Warm routes (people at the company, referral asks) are the fenix-warm-route skill's job, run before applying; the hunt runs no people searches.
+
 A strong match is a job that came back `SHORTLISTED` **and** has fit ≥ `settings.strongMatchFit` (default 75). For each one:
 
 1. Pick the closest existing CV version as a base (`GET /api/p/<p>/variants/<id>`). The person's base CV per kind of role is in `cv-rules.md`; list versions with `curl -s localhost:3007/api/p/<p>/variants` if names changed.
@@ -265,7 +267,8 @@ Short summary to the person:
 - dream-company roles, each with its fit, including the middling ones
 - hiring posts with no posting behind them: author, company, role, post address
 - feed roles whose company posting could not be found
-- how many postings were opened out of the bound (100, or 30 for a fresh pass)
+- how many postings were opened out of the bound (100, or 50 for a fresh pass)
+- pages read in the past-24-hours and under-10-applicants passes, and of the jobs saved this run, how many showed 100+ applicants and how many under 10
 - postings flagged closed (company boards / LinkedIn), each with its job link
 - one line per shortlisted or CV-ready job, **newest posting first**: company, title, age ("18 hours", "5 days", "reposted, board says 5 weeks"), base range + source, remote verdict, fit, link `http://localhost:3007/p/<p>/jobs/<id>`
 - stale jobs (21 days or more) in their own line at the end, with their age

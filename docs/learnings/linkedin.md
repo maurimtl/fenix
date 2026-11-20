@@ -97,3 +97,7 @@ On `/search/results/content/` with `datePosted="past-24h"` and `sortBy="date_pos
 - A job posting (`/jobs/view/<id>/`) carries no "Meet the hiring team" block when the hirer didn't add one (none on SimplePractice or PointClickCare), and no "connections work here" line; that line appears only on the job cards in the "more jobs" list. A closed posting reads "No longer accepting applications".
 - Premium: a "Premium" label sits above his name in the left profile card on the feed.
 - A former employee (Smita, ex-SimplePractice CMO) is not in a `currentCompany` search; she showed up only as the mutual connection on the 2nd-degree cards.
+
+## Under-10-applicants search pages (2026-11-20)
+
+`/jobs/search-results/?keywords=…&geoId=101174742&f_EA=true&f_TPR=r604800` showed 58 results; `&start=25` kept both filters and gave 25 cards, none repeated from page 1, all under a day old. The cards' ids came from `div[role=button][componentkey]` as above.
