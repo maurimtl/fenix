@@ -405,6 +405,8 @@ const extra: [string, () => void][] = [
     const drafts = [{ id: "d1", subject: "Growth at Acme", text: "I grew signups 47% and ran 50+ experiments in 2025." }];
     assert.deepEqual(unbackedInDrafts(drafts, new Set(["50"])), [{ draftId: "d1", token: "47%" }]);
     assert.deepEqual(unbackedInDrafts(drafts, null).map((h) => h.token), ["47%", "50+"]);
+    const link = [{ id: "d2", text: "The role: https://jobs.ashbyhq.com/openai/8151254c-b7d1-4653-87b1-7afeba176898 and linkedin.com/jobs/view/4400000001/ — no claims." }];
+    assert.deepEqual(unbackedInDrafts(link, new Set()), []);
   }],
   ["USD pay names its currency", () => assert.equal(formatComp({ compMin: 240000, compMax: 320000, currency: "USD", compSource: "posting" }), "$240k–$320k USD, posted")],
   ["CAD pay shows a USD conversion", () => assert.match(formatComp({ compMin: 255500, compMax: 365000, currency: "CAD", compSource: "company_site" }), /^\$256k–\$365k CAD \(≈ \$\d+k–\$\d+k USD\)/)],

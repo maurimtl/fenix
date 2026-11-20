@@ -88,3 +88,12 @@ On `/search/results/content/` each post is a `[role=listitem]` (6 to 12 after sc
 ## Posts search stops at 3 posts a query (2026-11-19)
 
 On `/search/results/content/` with `datePosted="past-24h"` and `sortBy="date_posted"`, each of the five hiring queries showed only 3 posts, and scrolling loaded no more (15 judged in all, against about 30 a query on 2026-11-13). Try `past-week` or dropping the sort when a past-24h query returns 3.
+
+## Warm-route people search (tested 2026-11-20)
+
+- `https://www.linkedin.com/search/results/people/?network=%5B%22F%22%2C%22S%22%5D&currentCompany=%5B%22<id>%22%5D` works: 1st and 2nd degree only, filter kept in the address. Each card shows degree, headline, mutual connections and a Connect, Follow or Message button (never click). Without `network`, 3rd+ people appear too.
+- `keywords=` with `currentCompany` works and finds title matches (a 1st-degree Head of Product turned up that way when the plain search showed only marketing and growth people). `pastCompany=%5B"<id>","<id>"%5D` is honored; it returned "No results found" for PointClickCare.
+- The company id is not in the company page's links. On `/company/<slug>/`, read it from the page source: the id in `organizationDashCompaniesByUniversalName ... urn:li:fsd_company:<id>` (the first `fsd_company` id is the page's own; later ones are other pages). Ids: SimplePractice 2686631, PointClickCare 50625, OpenAI 11130470, Constant Contact 13156, Fellow.ai (`/company/fellow-ai/`) 11062575 (not confirmed: the past-company search on it gave no overlap).
+- A job posting (`/jobs/view/<id>/`) carries no "Meet the hiring team" block when the hirer didn't add one (none on SimplePractice or PointClickCare), and no "connections work here" line; that line appears only on the job cards in the "more jobs" list. A closed posting reads "No longer accepting applications".
+- Premium: a "Premium" label sits above his name in the left profile card on the feed.
+- A former employee (Smita, ex-SimplePractice CMO) is not in a `currentCompany` search; she showed up only as the mutual connection on the 2nd-degree cards.

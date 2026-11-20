@@ -24,18 +24,23 @@ description: Use when someone asks to apply to a job saved in their Fenix pipeli
 ## Steps
 
 1. **Fenix is up:** `curl -s -o /dev/null -w '%{http_code}' http://localhost:3007/p/<p>/jobs/<id>` → `200`. If not, ask the person to start it; don't start it yourself.
-2. **The job and its CV:** the job's file is `grep -l '^id: <id>$' data/<p>/jobs/*.md`. Its front matter has the posting `url`, the linked `cv` id and any saved `answers`. No CV yet: draft one as in the fenix-hunt skill's "CV drafting" section, and run `pnpm check:claims <p>` (no `BLOCKS` lines).
-3. **Save the PDF to send:** `curl -s -X POST localhost:3007/api/p/<p>/cvs/<cvId>/save-pdf` → `{ pdf, bytes, folderWarning }`. The file is in `data/<p>/cvs/<pdf>`, and a copy is in their CV folder when one is set; if `folderWarning` isn't null, tell them the copy failed and why. Open it and check the page count and first page before uploading.
-4. **Browser and person:** load the Claude in Chrome tools in one ToolSearch call (`tabs_context_mcp, tabs_create_mcp, navigate, get_page_text, find, read_page, form_input, computer, file_upload, javascript_tool`). If several browsers are connected (one per Chrome profile), pick this person's. Open `https://www.linkedin.com/feed/` and read the signed-in member's name; if it isn't `fullName`, stop and say who is signed in. Then open the application form in a new tab.
-5. **Pre-check (nothing typed yet):** list every field and question on the form, including later pages if they can be reached without submitting. For each, propose an answer:
+2. **Warm route first:** `curl -s localhost:3007/api/p/<p>/jobs/<id>/outreach`.
+   - `outreach` is null: run the fenix-warm-route skill for this job, then read the route again.
+   - `askStatus.askFirst` and no `sentAt`: someone the person knows works there. Show the referral-ask draft (the job's Warm route tab) and stop: the person sends it, and the application waits for a reply or 2 business days.
+   - `sentAt` set, `replied` false and `waitOver` false: say when they asked and ask whether to apply now anyway. Go on only on their yes.
+   - Otherwise (a reply came, the wait is over, or nobody they know works there): continue.
+3. **The job and its CV:** the job's file is `grep -l '^id: <id>$' data/<p>/jobs/*.md`. Its front matter has the posting `url`, the linked `cv` id and any saved `answers`. No CV yet: draft one as in the fenix-hunt skill's "CV drafting" section, and run `pnpm check:claims <p>` (no `BLOCKS` lines).
+4. **Save the PDF to send:** `curl -s -X POST localhost:3007/api/p/<p>/cvs/<cvId>/save-pdf` → `{ pdf, bytes, folderWarning }`. The file is in `data/<p>/cvs/<pdf>`, and a copy is in their CV folder when one is set; if `folderWarning` isn't null, tell them the copy failed and why. Open it and check the page count and first page before uploading.
+5. **Browser and person:** load the Claude in Chrome tools in one ToolSearch call (`tabs_context_mcp, tabs_create_mcp, navigate, get_page_text, find, read_page, form_input, computer, file_upload, javascript_tool`). If several browsers are connected (one per Chrome profile), pick this person's. Open `https://www.linkedin.com/feed/` and read the signed-in member's name; if it isn't `fullName`, stop and say who is signed in. Then open the application form in a new tab.
+6. **Pre-check (nothing typed yet):** list every field and question on the form, including later pages if they can be reached without submitting. For each, propose an answer:
    - Reuse the answer bank first: `curl -s "localhost:3007/api/p/<p>/answers?q=<keyword>"` for each question's key words.
    - Otherwise draft from the career record, stories and memory. Mark drafts as new.
    - Mark what only the person can answer (pay expectations if not in their files, start date, consent boxes, demographics).
    Show the list as one message and wait for the person's OK or edits.
-6. **Fill:** after the OK, fill every approved field without asking again per step. Upload the PDF from step 3 to the résumé field and check the file name it shows (some forms have a separate cover-letter upload next to it). Set visible controls only, and read each value back. Stop at the Submit button.
-7. **Record:** `PUT /api/p/<p>/jobs/<id>/answers` with `{"answers":[{"question":"…","answer":"…"}]}` for every question answered, including the approved new ones. Leave out the person's email address and phone number.
-8. **Hand over:** tell the person what's filled, what's left for them (consents, demographics, anything unanswered), and that the tab is ready for Submit. Leave the tab open.
-9. **After they submit:** when the person says they submitted, `PATCH /api/p/<p>/jobs/<id>` with `{"stage":"APPLIED"}`.
+7. **Fill:** after the OK, fill every approved field without asking again per step. Upload the PDF from step 4 to the résumé field and check the file name it shows (some forms have a separate cover-letter upload next to it). Set visible controls only, and read each value back. Stop at the Submit button.
+8. **Record:** `PUT /api/p/<p>/jobs/<id>/answers` with `{"answers":[{"question":"…","answer":"…"}]}` for every question answered, including the approved new ones. Leave out the person's email address and phone number.
+9. **Hand over:** tell the person what's filled, what's left for them (consents, demographics, anything unanswered), and that the tab is ready for Submit. Leave the tab open.
+10. **After they submit:** when the person says they submitted, `PATCH /api/p/<p>/jobs/<id>` with `{"stage":"APPLIED"}`. Then, if the Warm route tab has a draft not yet marked sent (the hiring-team note on an apply-now job), remind them to send it today and mark it sent.
 
 ## If you re-save the job
 
