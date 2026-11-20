@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { outreachContactSchema, outreachDraftSchema, OUTREACH_EVENTS } from "@/lib/store/schemas";
 import { FX_TO_USD } from "./config";
 import { CLOSED_REASONS, POSTED_SOURCES } from "@/lib/store/schemas";
 
@@ -114,3 +115,16 @@ export const answersPutSchema = z.object({
     .min(1)
     .max(100),
 });
+
+/** What the warm-route skill saves for one job: it replaces contacts and drafts; the log is the person's and is kept. */
+export const outreachPutSchema = z.object({
+  checkedAt: z.iso.datetime(),
+  premium: z.boolean().nullable(),
+  searchesUsed: z.number().int().min(0).max(10),
+  contacts: z.array(outreachContactSchema).max(20),
+  drafts: z.array(outreachDraftSchema).max(10),
+});
+export type OutreachPut = z.infer<typeof outreachPutSchema>;
+
+export const outreachEventSchema = z.object({ draftId: z.string().min(1).max(500), event: z.enum(OUTREACH_EVENTS) });
+export const outreachUndoSchema = z.object({ logId: z.string().min(1).max(600) });

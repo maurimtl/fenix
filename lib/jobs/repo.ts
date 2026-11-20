@@ -10,7 +10,9 @@ import { bestMatchOrder, mergePosted } from "./freshness";
 import { CLOSED_REASON_LABEL, STAGE_LABEL } from "./format";
 import { defaultTemplateId } from "@/lib/templates/registry";
 import type { Overrides } from "@/lib/resume/schema";
-import type { JobInput } from "./schema";
+import type { JobInput, OutreachPut } from "./schema";
+import { addLogEvent, askStatus, notesSentThisMonth, searchesThisMonth, undoLogEvent, unbackedInDrafts } from "./outreach";
+import { profileSources } from "@/lib/store/claims";
 
 // Once a job reaches CV_READY or later, re-runs never move it back.
 const AGENT_STAGES: JobStage[] = ["FOUND", "SHORTLISTED", "FILTERED_OUT"];
@@ -196,4 +198,78 @@ export async function getJob(profile: string, id: string) {
 
 export async function countFiltered(profile: string) {
   return (await readAllJobs(profile)).filter((j) => j.data.stage === "FILTERED_OUT").length;
+}
+
+/**
+ * Saves a warm-route check. Drafts with a number the person's record doesn't back are refused before anything is written.
+ * Contacts and drafts are replaced; the log stays, and each run's search count is added to the month's ledger.
+ */
+export async function saveOutreach(profile: string, id: string, put: OutreachPut, now: Date = new Date()) {
+  const unbacked = unbackedInDrafts(put.drafts, await profileSources(profile).catch(() => null));
+  if (unbacked.length) return { ok: false as const, status: 422, unbacked };
+  const contactIds = new Set(put.contacts.map((c) => c.id));
+  const orphan = put.drafts.find((d) => !contactIds.has(d.contactId));
+  if (orphan) return { ok: false as const, status: 400, error: `draft ${orphan.id} names a contact that isn't in contacts` };
+  return withProfileLock(profile, async () => {
+    const job = await findJob(profile, id);
+    if (!job) return { ok: false as const, status: 404, error: "not found" };
+    const d = job.data;
+    const prev = d.outreach;
+    const searches = [...(prev?.searches ?? [])];
+    if (put.searchesUsed > 0) searches.push({ at: now.toISOString(), count: put.searchesUsed });
+    d.outreach = {
+      checkedAt: put.checkedAt,
+      premium: put.premium,
+      searches,
+      contacts: put.contacts,
+      drafts: put.drafts,
+      log: prev?.log ?? [],
+    };
+    d.updatedAt = now.toISOString();
+    await writeJob(job);
+    await commitProfile(profile, `warm route for ${d.company} - ${d.title}`, [job.file]);
+    return { ok: true as const };
+  });
+}
+
+/** Marks a draft sent or replied (event), or takes a mark back (undo). */
+export async function changeOutreachLog(
+  profile: string,
+  id: string,
+  change: { draftId: string; event: "sent" | "replied" } | { undo: string },
+  now: Date = new Date(),
+) {
+  return withProfileLock(profile, async () => {
+    const job = await findJob(profile, id);
+    const o = job?.data.outreach;
+    if (!job || !o) return { status: 404, body: { error: "not found" } };
+    const r = "undo" in change ? undoLogEvent(o, change.undo) : addLogEvent(o, change.draftId, change.event, now.toISOString());
+    if (!r.ok) return { status: r.reason === "unknown_draft" ? 404 : 409, body: { error: r.reason } };
+    const changed = "logged" in r ? r.logged : r.removed;
+    if (changed) {
+      job.data.updatedAt = now.toISOString();
+      await writeJob(job);
+      const what = "undo" in change ? "mark taken back" : `marked ${change.event}`;
+      await commitProfile(profile, `warm route for ${job.data.company} - ${job.data.title}: ${what}`, [job.file]);
+    }
+    return { status: 200, body: "logged" in r ? { logged: r.logged } : { removed: r.removed } };
+  });
+}
+
+/** One job's warm route with what the skill and the page need around it: the ask wait, the same company's other asks, the month's totals. */
+export async function outreachView(profile: string, id: string, now: Date = new Date()) {
+  const all = await readAllJobs(profile);
+  const job = all.find((j) => j.data.id === id);
+  if (!job) return null;
+  const company = job.data.company.toLowerCase();
+  const sameCompany = all
+    .filter((j) => j.data.id !== id && j.data.company.toLowerCase() === company && j.data.outreach)
+    .map((j) => ({ jobId: j.data.id, title: j.data.title, contacts: j.data.outreach!.contacts, log: j.data.outreach!.log }));
+  const everyOutreach = all.map((j) => j.data.outreach);
+  return {
+    outreach: job.data.outreach ?? null,
+    askStatus: askStatus(job.data.outreach, now),
+    sameCompany,
+    ledger: { searchesThisMonth: searchesThisMonth(everyOutreach, now), notesSentThisMonth: notesSentThisMonth(everyOutreach, now) },
+  };
 }

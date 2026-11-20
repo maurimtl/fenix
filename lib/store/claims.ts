@@ -100,9 +100,14 @@ export async function writeClaimsBaseline(profile: string, known: { cv: string; 
   await writeAtomic(profilePath(profile, BASELINE_FILE), toYaml({ known: unique }));
 }
 
-/** The unbacked numbers in one saved CV, read fresh from the person's career record, profile and stories. */
-export async function unbackedInCv(profile: string, cv: CvRecord): Promise<InventedNumber[]> {
+/** The numbers the person's career record, profile and stories back, read fresh. */
+export async function profileSources(profile: string): Promise<Set<string>> {
   const [{ readCareer, readProfileVersioned }, { readAllStories }] = await Promise.all([import("./career"), import("./stories")]);
   const [career, prof, stories] = await Promise.all([readCareer(profile), readProfileVersioned(profile), readAllStories(profile)]);
-  return inventedNumbers(cv, sourceNumbers(prof.data, career.data, stories.map((s) => s.data)));
+  return sourceNumbers(prof.data, career.data, stories.map((s) => s.data));
+}
+
+/** The unbacked numbers in one saved CV. */
+export async function unbackedInCv(profile: string, cv: CvRecord): Promise<InventedNumber[]> {
+  return inventedNumbers(cv, await profileSources(profile));
 }
