@@ -31,6 +31,8 @@ const relocates = (await getSettings(profile)).exceptions.some(
 const changes: Reverdict[] = [];
 for (const { data: d } of await readAllJobs(profile)) {
   if (d.remoteVerdict !== "onsite" && d.remoteVerdict !== "us_only") continue;
+  // A job already re-checked (by this script or by hand) keeps its verdict.
+  if (/Re-checked \d{4}-\d{2}-\d{2}:/.test(d.remoteEvidence ?? "")) continue;
   const loc = d.locationText ?? "";
   const ca = at(CANADA, loc);
   const us = at(US, loc);
