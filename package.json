@@ -24,6 +24,7 @@
     "check:banner-api": "tsx scripts/check-banner-api.ts",
     "check:closed": "tsx scripts/check-closed.ts",
     "backfill:posted": "tsx scripts/backfill-posted.ts",
+    "repair:location": "tsx scripts/repair-location.ts",
     "check:liveness": "tsx scripts/check-liveness.ts",
     "fenix": "tsx scripts/fenix.ts",
     "check:isolation": "tsx scripts/check-isolation.ts",

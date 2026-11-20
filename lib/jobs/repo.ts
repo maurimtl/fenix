@@ -178,6 +178,48 @@ export async function setPostedFromBoard(profile: string, id: string, postedAt: 
   });
 }
 
+export type Reverdict = { id: string; verdict: JobRecord["remoteVerdict"]; note: string };
+
+/**
+ * Sets new remote verdicts and re-classifies the jobs the agent placed; a job the person moved keeps its stage.
+ * Without `write` it only reports what would change. One commit for the whole batch.
+ */
+export async function reverdictJobs(profile: string, changes: Reverdict[], write: boolean) {
+  const settings = await getSettings(profile);
+  return withProfileLock(profile, async () => {
+    const now = new Date().toISOString();
+    const byId = new Map((await readAllJobs(profile)).map((j) => [j.data.id, j]));
+    const out: { id: string; company: string; title: string; fit: number | null; from: string; to: string; stageFrom: JobStage; stageTo: JobStage; kept: boolean }[] = [];
+    const files: string[] = [];
+    for (const ch of changes) {
+      const job = byId.get(ch.id);
+      if (!job || job.data.remoteVerdict === ch.verdict) continue;
+      const d = job.data;
+      const from = d.remoteVerdict;
+      const stageFrom = d.stage;
+      const c = classify({ ...d, remoteVerdict: ch.verdict }, settings);
+      const reclassify = d.stageSetBy === "agent" && AGENT_STAGES.includes(d.stage);
+      d.remoteVerdict = ch.verdict;
+      d.remoteEvidence = [d.remoteEvidence, `Re-checked ${now.slice(0, 10)}: ${ch.note}`].filter(Boolean).join("\n");
+      d.baseMaxUsd = c.baseMaxUsd;
+      d.compSource = c.compSource;
+      d.needsCheck = PRE_APPLY_STAGES.includes(d.stage) ? c.needsCheck : c.needsCheck.filter((n) => n !== "stale");
+      d.updatedAt = now;
+      if (reclassify) {
+        moveStage(d, c.stage, "agent", now);
+        d.filterReason = c.filterReason;
+      }
+      out.push({ id: d.id, company: d.company, title: d.title, fit: d.fitScore ?? null, from, to: ch.verdict, stageFrom, stageTo: d.stage, kept: !reclassify });
+      if (write) {
+        await writeJob(job);
+        files.push(job.file);
+      }
+    }
+    if (write && files.length) await commitProfile(profile, `jobs: ${files.length} remote verdict(s) re-checked`, files);
+    return out;
+  });
+}
+
 // Comp-confirmed first, then fresher postings, then fit, then newest seen.
 export async function listJobs(profile: string, filtered: boolean, now: Date = new Date()) {
   const jobs = (await readAllJobs(profile))
