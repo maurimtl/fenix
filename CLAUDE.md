@@ -52,6 +52,7 @@ Spec-driven: **fenix-spec → fenix-plan → fenix-build** (skills in `.claude/s
 - **`data/` is its own git repo**, ignored by this one. `pnpm backup` commits it and pushes when it has a remote. Restore: `git clone <private data repo> data`.
 - **Never run `git clean -ffdx` in this repo** (it is denied in `.claude/settings.json`): the doubled `-f` deletes the nested `data/` repo. A git worktree has no `data/`; set `FENIX_DATA_DIR` to the main checkout's `data/` there.
 - `pnpm check:closed <person> [--write]` asks Ashby, Greenhouse and Lever whether open jobs are still posted; `--write` marks closed ones.
+- `pnpm repair:location <person> [--write]` re-checks jobs saved as on-site or US-only: a Canadian location becomes `home_onsite` (or `country_ok` when remote), OpenAI/Anthropic in SF or NYC becomes `exception_ok`; agent-placed jobs are re-staged, ones the person moved keep their stage.
 - `pnpm backfill:posted <person> [--write]` asks the same boards when open and applied jobs were posted; `--write` stores the date. Jobs carry `postedAt`; one 21 days old or more with fit under `strongMatchFit` is held in Found as stale (`lib/jobs/freshness.ts`).
 - Checks: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm check:data`, `check:claims`, `check:templates`, `check:isolation`, `check:public`, `check:store`, `check:jobs`, `check:hunt` (the hunt scanner's parsers, offline), `check:resolve`, `check:tailor`, `check:liveness`, `check:start`.
 
