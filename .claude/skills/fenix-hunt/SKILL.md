@@ -11,7 +11,7 @@ description: Use when someone asks to hunt, search, or scan for jobs for a Fenix
 
 One Fenix profile per run, `<p>` below (a folder in `data/`). If there's only one profile, it's that one; otherwise use the person the request names, or ask. Everything person-specific comes from their files:
 
-- `data/<p>/profile.yaml` `settings`: `floorUsd`, `homeCountryName`, `remoteRule`, `exceptions`, `targetTitles`, `queries`, `watchlistExtra`, `dreamCompanies`, `strongMatchFit`.
+- `data/<p>/profile.yaml` `settings`: `floorUsd`, `homeFloorUsd` (the floor for on-site roles at home and pay in the home currency), `homeCountryName`, `remoteRule`, `exceptions`, `targetTitles`, `queries`, `watchlistExtra`, `dreamCompanies`, `strongMatchFit`.
 - `data/<p>/memory/` (start from `MEMORY.md`): `hunt-profile.md` (who they are, location ids and board URLs for their country) and `cv-rules.md`.
 - `docs/cv-tailoring.md`: the tailoring rules for everyone.
 - `data/<p>/interview-answers.md` if present: how they describe their work in interviews. Use its `landed` lines for headline and summary wording; numbers still only from the record.
@@ -199,8 +199,11 @@ The same role often appears on LinkedIn and on the company board. Before saving 
    - **Remote verdict**:
      - `country_ok`: remote and the person's country (or a region including it, or anywhere) explicitly allowed.
      - `sponsorship_offered`: posting says it sponsors visas.
+     - `home_onsite`: on-site or hybrid in the person's home country (`homeCountryName`). Passes; pay is held to `homeFloorUsd`.
+     - `exception_ok`: on-site or hybrid elsewhere, covered by one of `settings.exceptions`. Passes; `remoteEvidence` starts with "Exception: " and names it (e.g. "Exception: will relocate to SF or NYC for OpenAI or Anthropic"). Match the company exactly: "Ode with Anthropic" is not Anthropic.
      - `us_only`: must live or be authorized to work in a country the person can't work in (for example "must reside in the US" or a US-state list), without sponsorship.
-     - `onsite`: on-site or hybrid.
+     - `onsite`: on-site or hybrid outside the home country, and no exception covers it. Read `settings.exceptions` before saving one.
+     A listing that says remote in the home country ("Canada (Remote)", "Remote, Ontario") is never `onsite` or `us_only`: it is `country_ok`, or `unclear` if the posting contradicts it (then say so in `remoteEvidence`). A role listing several offices counts as `home_onsite` when one of them is in the home country.
      - `unclear`: says remote but doesn't say where. Check the careers page before settling on `unclear`. Salary posted + no remote mention usually means not remote — read carefully.
    - **Posting date**: the top card says "17 hours ago", "1 week ago" or "Reposted 2 days ago". Turn it into a date-time (now minus that span; "2 weeks ago" is 14 days) and send it as `postedAt` with `postedAtSource: "listing"`, and `reposted: true` when it says "Reposted". If there is no age line, send none of the three; don't guess. **LinkedIn's date can be weeks off** (Pacvue showed "Reposted 1 day ago" for a role its board first published five weeks earlier). For a strong candidate, and for every "Reposted" job, look the role up on the company's board (`OUT=.scratch/hunt/boards.json python3 .claude/skills/fenix-hunt/boards.py <slug>` prints `posted <date>`, and the JSON has `postedAt`); when the company is on Ashby, Greenhouse or Lever, send the board's date with `postedAtSource: "board"` instead. Fenix keeps a board date over a listing date, and never lets a re-post make a job look newer.
    - **Fit 0–100** against canonical and `targetTitles` (what to weigh is in `hunt-profile.md`). `whyGood`: 2–4 sentences naming the person's specific matching experience, with numbers only as they appear in their career record. `redFlags`: anything off (tiny company, crypto, heavy travel, equity-heavy comp, years-of-experience mismatch).
@@ -270,6 +273,7 @@ Short summary to the person:
 - how many postings were opened out of the bound (100, or 50 for a fresh pass)
 - pages read in the past-24-hours and under-10-applicants passes, and of the jobs saved this run, how many showed 100+ applicants and how many under 10
 - postings flagged closed (company boards / LinkedIn), each with its job link
+- home-country roles filtered for location this run: should be zero; list any, since it means a verdict was wrong
 - one line per shortlisted or CV-ready job, **newest posting first**: company, title, age ("18 hours", "5 days", "reposted, board says 5 weeks"), base range + source, remote verdict, fit, link `http://localhost:3007/p/<p>/jobs/<id>`
 - stale jobs (21 days or more) in their own line at the end, with their age
 - candidates left unread when the opened-postings bound ran out: how many, and how old the youngest was

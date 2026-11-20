@@ -36,6 +36,7 @@ description: Use when someone asks to apply to a job saved in their Fenix pipeli
    - Reuse the answer bank first: `curl -s "localhost:3007/api/p/<p>/answers?q=<keyword>"` for each question's key words.
    - Otherwise draft from the career record, stories and memory. Mark drafts as new.
    - Mark what only the person can answer (pay expectations if not in their files, start date, consent boxes, demographics).
+   - Location and relocation questions follow the job's `remoteVerdict`: `exception_ok` means the person will relocate under the exception its `remoteEvidence` names, so answer as that exception says (e.g. "willing to relocate"); `home_onsite` means they'll work from the home-country office as posted.
    Show the list as one message and wait for the person's OK or edits.
 7. **Fill:** after the OK, fill every approved field without asking again per step. Upload the PDF from step 4 to the résumé field and check the file name it shows (some forms have a separate cover-letter upload next to it). Set visible controls only, and read each value back. Stop at the Submit button.
 8. **Record:** `PUT /api/p/<p>/jobs/<id>/answers` with `{"answers":[{"question":"…","answer":"…"}]}` for every question answered, including the approved new ones. Leave out the person's email address and phone number.
