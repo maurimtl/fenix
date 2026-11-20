@@ -112,8 +112,8 @@ export async function unbackedInCv(profile: string, cv: CvRecord): Promise<Inven
   return inventedNumbers(cv, await profileSources(profile));
 }
 
-// A link's digits (a job or profile id) aren't claims.
-const URL = /\bhttps?:\/\/\S+|\b(?:www\.)?linkedin\.com\/\S+/gi;
+// The digits in a link or an email address (a job id, jane88@…) aren't claims.
+const URL = /\b(?:https?:\/\/|(?:www\.)?linkedin\.com\/)\S+?(?=[.,;:!?)\]]*(?:\s|$))|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi;
 
 /** Numbers in drafts that the career record and stories don't back. No sources: every number is unbacked. */
 export function unbackedInDrafts(drafts: { id: string; subject?: string | null; text: string }[], sources: Set<string> | null) {

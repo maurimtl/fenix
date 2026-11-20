@@ -48,7 +48,10 @@ export function OutreachPanel({ jobId, view }: { jobId: string; view: View }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
-      if (!res.ok) setError(res.status === 409 ? "Take back the reply first." : "That didn't save.");
+      if (res.status === 404) {
+        setError("This draft was replaced by a newer check; the page now shows the current drafts.");
+        router.refresh();
+      } else if (!res.ok) setError(res.status === 409 ? "Take back the reply first." : "That didn't save.");
       else router.refresh();
     } catch {
       setError("That didn't save.");

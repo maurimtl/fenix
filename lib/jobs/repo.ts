@@ -205,18 +205,25 @@ export async function countFiltered(profile: string) {
  * Contacts and drafts are replaced; the log stays, and each run's search count is added to the month's ledger.
  */
 export async function saveOutreach(profile: string, id: string, put: OutreachPut, now: Date = new Date()) {
-  const unbacked = unbackedInDrafts(put.drafts, await profileSources(profile).catch(() => null));
-  if (unbacked.length) return { ok: false as const, status: 422, unbacked };
   const contactIds = new Set(put.contacts.map((c) => c.id));
   const orphan = put.drafts.find((d) => !contactIds.has(d.contactId));
   if (orphan) return { ok: false as const, status: 400, error: `draft ${orphan.id} names a contact that isn't in contacts` };
   return withProfileLock(profile, async () => {
+    let sources: Set<string>;
+    try {
+      sources = await profileSources(profile);
+    } catch (e) {
+      return { ok: false as const, status: 500, error: `couldn't read the career record or stories: ${(e as Error).message}` };
+    }
+    const unbacked = unbackedInDrafts(put.drafts, sources);
+    if (unbacked.length) return { ok: false as const, status: 422, unbacked };
     const job = await findJob(profile, id);
     if (!job) return { ok: false as const, status: 404, error: "not found" };
     const d = job.data;
     const prev = d.outreach;
     const searches = [...(prev?.searches ?? [])];
-    if (put.searchesUsed > 0) searches.push({ at: now.toISOString(), count: put.searchesUsed });
+    // Keyed by the run's checkedAt, so a retried save doesn't count the same searches twice.
+    if (put.searchesUsed > 0 && !searches.some((s) => s.at === put.checkedAt)) searches.push({ at: put.checkedAt, count: put.searchesUsed });
     d.outreach = {
       checkedAt: put.checkedAt,
       premium: put.premium,

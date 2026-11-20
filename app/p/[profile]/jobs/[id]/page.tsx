@@ -53,17 +53,19 @@ export default async function JobDetail({
 }) {
   const { id, profile: slug } = await params;
   const profile = await pageProfile(slug);
+  const tabParam = (await searchParams).tab;
   const [job, answers, settings, who, rounds, warm] = await Promise.all([
     getJob(profile, id),
     jobAnswers(profile, id),
     getSettings(profile),
     promptWho(profile),
     interviewsForJob(profile, id),
-    outreachView(profile, id),
+    // It reads every job (for the same company's asks), so only the Warm route tab pays for it.
+    tabParam === "warm-route" ? outreachView(profile, id) : null,
   ]);
   if (!job) notFound();
   const tabs = jobTabs({ outreach: !!job.outreach, answers: answers.length > 0, posting: !!job.jdText });
-  const tab = pickTab((await searchParams).tab, tabs);
+  const tab = pickTab(tabParam, tabs);
   const jobPath = pagePath(profile, `/jobs/${job.id}`);
   const { minUsd, maxUsd } = usdRange(job);
   const postedNow = new Date();
