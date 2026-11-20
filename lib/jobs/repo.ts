@@ -319,7 +319,7 @@ export async function outreachView(profile: string, id: string, now: Date = new 
   const everyOutreach = all.map((j) => j.data.outreach);
   return {
     outreach: job.data.outreach ?? null,
-    askStatus: askStatus(job.data.outreach, now),
+    askStatus: askStatus(job.data.outreach, now, sameCompany.map((j) => j.log)),
     sameCompany,
     ledger: { searchesThisMonth: searchesThisMonth(everyOutreach, now), notesSentThisMonth: notesSentThisMonth(everyOutreach, now) },
   };

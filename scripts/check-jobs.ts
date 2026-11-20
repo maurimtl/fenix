@@ -427,6 +427,15 @@ const extra: [string, () => void][] = [
     assert.equal(askStatus(o, new Date("2026-11-21T16:00:00.000Z")).replied, true);
     assert.equal(askStatus(null, new Date()).askFirst, false);
   }],
+  ["outreach: an ask sent for another role at the company counts, and so does its reply", () => {
+    const here = outreachSchema.parse({ checkedAt: "2026-11-20T15:00:00.000Z", contacts: [ANA], drafts: [] });
+    const other = outreachFixture();
+    addLogEvent(other, "li:/in/ana-ruiz#linkedin_message", "sent", "2026-11-20T15:00:00.000Z");
+    assert.deepEqual(askStatus(here, new Date("2026-11-23T15:00:00.000Z"), [other.log]), { askFirst: true, sentAt: "2026-11-20T15:00:00.000Z", replied: false, waitOver: false });
+    addLogEvent(other, "li:/in/ana-ruiz#linkedin_message", "replied", "2026-11-21T15:00:00.000Z");
+    assert.equal(askStatus(here, new Date("2026-11-21T16:00:00.000Z"), [other.log]).replied, true);
+    assert.equal(askStatus(here, new Date("2026-11-23T15:00:00.000Z")).sentAt, null);
+  }],
   ["outreach: month counters count only this calendar month", () => {
     const a = outreachSchema.parse({ checkedAt: "2026-10-31", searches: [{ at: "2026-10-31T12:00:00.000Z", count: 3 }, { at: "2026-11-02T12:00:00.000Z", count: 4 }] });
     const b = outreachFixture();

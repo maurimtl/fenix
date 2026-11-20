@@ -89,11 +89,17 @@ export function addBusinessDays(from: Date, days: number): Date {
   return d;
 }
 
-export function askStatus(o: OutreachRecord | null | undefined, now: Date) {
+/** `sameCompany` holds the logs of the person's other jobs at this company: an ask sent for one role counts for all. */
+export function askStatus(o: OutreachRecord | null | undefined, now: Date, sameCompany: OutreachRecord["log"][] = []) {
   const ask = askFirst(o);
-  const sends = (o?.log ?? []).filter((l) => l.event === "sent" && l.relation && ASK_RELATIONS.includes(l.relation));
-  const first = sends.map((l) => l.at).sort()[0] ?? null;
-  const replied = sends.some((s) => o!.log.some((l) => l.draftId === s.draftId && l.event === "replied"));
+  const logs = [o?.log ?? [], ...sameCompany];
+  const asks = logs.flatMap((log) =>
+    log
+      .filter((l) => l.event === "sent" && l.relation && ASK_RELATIONS.includes(l.relation))
+      .map((s) => ({ at: s.at, replied: log.some((l) => l.draftId === s.draftId && l.event === "replied") })),
+  );
+  const first = asks.map((a) => a.at).sort()[0] ?? null;
+  const replied = asks.some((a) => a.replied);
   const waitOver = first ? now >= addBusinessDays(new Date(first), ASK_WAIT_BUSINESS_DAYS) : false;
   return { askFirst: ask, sentAt: first, replied, waitOver };
 }
