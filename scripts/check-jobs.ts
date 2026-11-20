@@ -304,9 +304,13 @@ const extra: [string, () => void][] = [
   }],
   ["save schema rejects an unknown body format", () =>
     assert.equal(jobInputSchema.safeParse({ ...INPUT, jdFormat: "html" }).success, false)],
-  ["job tabs: a job with answers and a posting offers all three", () =>
-    assert.deepEqual(jobTabs({ answers: true, posting: true }), ["overview", "application", "posting"])],
-  ["job tabs: a job with neither offers only the overview", () => assert.deepEqual(jobTabs({ answers: false, posting: false }), ["overview"])],
+  ["job tabs: a job with answers and a posting offers three", () =>
+    assert.deepEqual(jobTabs({ outreach: false, answers: true, posting: true }), ["overview", "application", "posting"])],
+  ["job tabs: a checked warm route comes right after the overview", () =>
+    assert.deepEqual(jobTabs({ outreach: true, answers: true, posting: true }), ["overview", "warm-route", "application", "posting"])],
+  ["job tabs: a job with none offers only the overview", () => assert.deepEqual(jobTabs({ outreach: false, answers: false, posting: false }), ["overview"])],
+  ["job tabs: warm-route in the address without a check falls back to the overview", () =>
+    assert.equal(pickTab("warm-route", ["overview", "posting"]), "overview")],
   ["job tabs: the address picks the tab", () => assert.equal(pickTab("posting", ["overview", "application", "posting"]), "posting")],
   ["job tabs: a missing, unknown, repeated or unoffered tab falls back to the overview", () =>
     assert.deepEqual(

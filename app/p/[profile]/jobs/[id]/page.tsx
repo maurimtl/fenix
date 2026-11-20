@@ -11,7 +11,9 @@ import { Markdown } from "@/components/markdown";
 import { summaryItems } from "@/lib/jobs/notes";
 import { JOB_TAB_LABEL, jobTabs, pickTab } from "@/lib/jobs/tabs";
 import { JobStageSelect } from "@/components/job-stage-select";
-import { getJob } from "@/lib/jobs/repo";
+import { getJob, outreachView } from "@/lib/jobs/repo";
+import { isLongShot } from "@/lib/jobs/outreach";
+import { OutreachPanel } from "@/components/outreach-panel";
 import { ageLine, freshness } from "@/lib/jobs/freshness";
 import { jobAnswers } from "@/lib/jobs/answers";
 import {
@@ -51,15 +53,16 @@ export default async function JobDetail({
 }) {
   const { id, profile: slug } = await params;
   const profile = await pageProfile(slug);
-  const [job, answers, settings, who, rounds] = await Promise.all([
+  const [job, answers, settings, who, rounds, warm] = await Promise.all([
     getJob(profile, id),
     jobAnswers(profile, id),
     getSettings(profile),
     promptWho(profile),
     interviewsForJob(profile, id),
+    outreachView(profile, id),
   ]);
   if (!job) notFound();
-  const tabs = jobTabs({ answers: answers.length > 0, posting: !!job.jdText });
+  const tabs = jobTabs({ outreach: !!job.outreach, answers: answers.length > 0, posting: !!job.jdText });
   const tab = pickTab((await searchParams).tab, tabs);
   const jobPath = pagePath(profile, `/jobs/${job.id}`);
   const { minUsd, maxUsd } = usdRange(job);
@@ -124,6 +127,12 @@ export default async function JobDetail({
             {job.needsCheck.length > 0 && (
               <p className="banner banner-check">{job.needsCheck.map(checkLabel).join(". ")}.</p>
             )}
+            {isLongShot(job) && (
+              <p className="banner banner-check">Long shot: 100+ applicants, nobody found at the company, fit under 85.</p>
+            )}
+            {job.outreach && !isLongShot(job) && job.outreach.contacts.length === 0 && (
+              <p className="muted small">Warm route checked {new Date(job.outreach.checkedAt).toLocaleDateString("en-CA")}: nobody found.</p>
+            )}
 
             {job.whyGood && (
               <section className="block">
@@ -152,6 +161,9 @@ export default async function JobDetail({
               </section>
             )}
               </>
+            )}
+            {tab === "warm-route" && job.outreach && warm && (
+              <OutreachPanel jobId={job.id} view={{ outreach: job.outreach, askStatus: warm.askStatus, sameCompany: warm.sameCompany }} />
             )}
             {tab === "application" && (
               <section className="block">
