@@ -121,6 +121,7 @@ export function toJob({ data: d, body }: JobFile) {
     reposted: d.reposted === true,
     foundVia: n(d.foundVia),
     variantId: n(d.cv),
+    outreach: d.outreach ?? null,
     firstSeenAt: new Date(d.firstSeenAt),
     stageEnteredAt: entered.at,
     stageDateKnown: entered.known,

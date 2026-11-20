@@ -173,6 +173,31 @@ await check("a job with a posting date loads, and an unknown date source is repo
   assert.equal(issues.length, 1);
   assert.match(issues[0].problem, /^postedAtSource: /);
 });
+await check("a job's warm route round-trips, and a hunt re-save leaves it alone", async () => {
+  const { readAllJobs } = await import("../lib/store/jobs");
+  const { upsertJob } = await import("../lib/jobs/repo");
+  await seedProfile("w");
+  const outreach = {
+    checkedAt: "2026-11-20T15:00:00.000Z",
+    premium: false,
+    searches: [{ at: "2026-11-20T15:00:00.000Z", count: 2 }],
+    contacts: [{ id: "li:/in/ana-ruiz", name: "Ana Ruiz", title: "Group PM", linkedinUrl: "https://www.linkedin.com/in/ana-ruiz/", relation: "first_degree", evidence: "people search, 1st" }],
+    drafts: [{ id: "li:/in/ana-ruiz#linkedin_message", contactId: "li:/in/ana-ruiz", channel: "linkedin_message", text: "Hi Ana — a long note, with: colons, quotes \"like this\" and a line\nbreak." }],
+    log: [{ id: "li:/in/ana-ruiz#linkedin_message@sent", draftId: "li:/in/ana-ruiz#linkedin_message", event: "sent", at: "2026-11-20T16:00:00.000Z", to: "Ana Ruiz", relation: "first_degree", channel: "linkedin_message", text: "Hi Ana" }],
+  };
+  await files.writeAtomic(profilePath("w", "jobs", "acme.md"), files.stringifyFrontMatter({ data: { ...job, outreach }, body: "JD\n" }));
+  assert.deepEqual(await validateProfile("w"), []);
+  assert.deepEqual((await readAllJobs("w"))[0].data.outreach, outreach);
+  await upsertJob("w", { source: "linkedin", sourceJobId: "1", url: "https://x.test/1", company: "Acme", title: "VP Product", compSource: "unknown", remoteVerdict: "unclear", fitScore: 80 } as never);
+  const after = await readAllJobs("w");
+  assert.equal(after.length, 1);
+  assert.deepEqual(after[0].data.outreach, outreach);
+  assert.equal(after[0].data.fitScore, 80);
+});
+await check("a job without a warm route still loads", async () => {
+  await files.writeAtomic(profilePath("w", "jobs", "acme.md"), files.stringifyFrontMatter({ data: job, body: "" }));
+  assert.deepEqual(await validateProfile("w"), []);
+});
 await check("a CV naming a missing bullet is reported with both", async () => {
   await files.writeAtomic(profilePath("v", "jobs", "acme.md"), files.stringifyFrontMatter({ data: job, body: "" }));
   await files.writeAtomic(profilePath("v", "cvs", "acme.yaml"), files.toYaml({
