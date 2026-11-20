@@ -9,6 +9,19 @@ import { jobInputSchema } from "../lib/jobs/schema";
 import { boardDate } from "../lib/jobs/posted-date";
 import { parseNotes, summaryItems } from "../lib/jobs/notes";
 import { jobTabs, pickTab } from "../lib/jobs/tabs";
+import { addLogEvent, askStatus, contactId, draftId, isLongShot, notesSentThisMonth, searchesThisMonth, undoLogEvent, unbackedInDrafts } from "../lib/jobs/outreach";
+import { outreachSchema } from "../lib/store/schemas";
+
+const ANA = { id: "li:/in/ana-ruiz", name: "Ana Ruiz", relation: "first_degree", evidence: "people search, 1st" } as const;
+const outreachFixture = () =>
+  outreachSchema.parse({
+    checkedAt: "2026-11-20T15:00:00.000Z",
+    contacts: [ANA, { id: "name:bo lee|vp product", name: "Bo Lee", title: "VP Product", relation: "hiring_team", evidence: "Meet the hiring team" }],
+    drafts: [
+      { id: "li:/in/ana-ruiz#linkedin_message", contactId: "li:/in/ana-ruiz", channel: "linkedin_message", text: "Hi Ana, would you refer me?" },
+      { id: "name:bo lee|vp product#linkedin_connect", contactId: "name:bo lee|vp product", channel: "linkedin_connect", text: "Hi Bo, I applied for the Head of Growth role." },
+    ],
+  });
 
 const cases: [string, Parameters<typeof classify>[0], ReturnType<typeof classify>][] = [
   ["180-220k USD posting, country_ok → filtered on comp",
@@ -300,6 +313,94 @@ const extra: [string, () => void][] = [
       [pickTab(undefined, ["overview", "posting"]), pickTab("nope", ["overview", "posting"]), pickTab(["posting", "x"], ["overview", "posting"]), pickTab("application", ["overview", "posting"])],
       ["overview", "overview", "posting", "overview"],
     )],
+  ["outreach: a 201-character connection note does not parse", () =>
+    assert.equal(outreachSchema.safeParse({ checkedAt: "2026-11-20", drafts: [{ id: "a", contactId: "c", channel: "linkedin_connect", text: "x".repeat(201) }] }).success, false)],
+  ["outreach: a 200-character connection note parses", () =>
+    assert.equal(outreachSchema.safeParse({ checkedAt: "2026-11-20", drafts: [{ id: "a", contactId: "c", channel: "linkedin_connect", text: "x".repeat(200) }] }).success, true)],
+  ["outreach: a long LinkedIn message is fine", () =>
+    assert.equal(outreachSchema.safeParse({ checkedAt: "2026-11-20", drafts: [{ id: "a", contactId: "c", channel: "linkedin_message", text: "x".repeat(900) }] }).success, true)],
+  ["outreach: contact ids", () =>
+    assert.deepEqual(
+      [
+        contactId({ name: "José Núñez", title: "VP Product" }),
+        contactId({ name: "Ana", linkedinUrl: "https://www.linkedin.com/in/Ana-Ruiz/" }),
+        contactId({ name: "Ana", email: " Ana@Acme.com " }),
+        draftId("li:/in/ana-ruiz", "email"),
+      ],
+      ["name:josé núñez|vp product", "li:/in/ana-ruiz", "mail:ana@acme.com", "li:/in/ana-ruiz#email"],
+    )],
+  ["outreach: a second sent mark adds nothing; the entry copies the draft", () => {
+    const o = outreachFixture();
+    const d = "li:/in/ana-ruiz#linkedin_message";
+    assert.deepEqual(addLogEvent(o, d, "sent", "2026-11-20T16:00:00.000Z"), { ok: true, logged: true });
+    assert.deepEqual(addLogEvent(o, d, "sent", "2026-11-20T17:00:00.000Z"), { ok: true, logged: false });
+    assert.equal(o.log.length, 1);
+    assert.deepEqual([o.log[0].to, o.log[0].relation, o.log[0].channel, o.log[0].text], ["Ana Ruiz", "first_degree", "linkedin_message", "Hi Ana, would you refer me?"]);
+  }],
+  ["outreach: replied before sent is refused; an unknown draft is refused", () => {
+    const o = outreachFixture();
+    assert.deepEqual(addLogEvent(o, "li:/in/ana-ruiz#linkedin_message", "replied", "2026-11-20T16:00:00.000Z"), { ok: false, reason: "not_sent" });
+    assert.deepEqual(addLogEvent(o, "nope", "sent", "2026-11-20T16:00:00.000Z"), { ok: false, reason: "unknown_draft" });
+  }],
+  ["outreach: a reply can be logged after the draft was replaced, from the sent copy", () => {
+    const o = outreachFixture();
+    const d = "li:/in/ana-ruiz#linkedin_message";
+    addLogEvent(o, d, "sent", "2026-11-20T16:00:00.000Z");
+    o.drafts = [];
+    assert.deepEqual(addLogEvent(o, d, "replied", "2026-11-21T16:00:00.000Z"), { ok: true, logged: true });
+    assert.equal(o.log[1].text, "Hi Ana, would you refer me?");
+  }],
+  ["outreach: a sent mark with a reply can't be undone until the reply is", () => {
+    const o = outreachFixture();
+    const d = "li:/in/ana-ruiz#linkedin_message";
+    addLogEvent(o, d, "sent", "2026-11-20T16:00:00.000Z");
+    addLogEvent(o, d, "replied", "2026-11-21T16:00:00.000Z");
+    assert.deepEqual(undoLogEvent(o, `${d}@sent`), { ok: false, reason: "has_reply" });
+    assert.deepEqual(undoLogEvent(o, `${d}@replied`), { ok: true, removed: true });
+    assert.deepEqual(undoLogEvent(o, `${d}@sent`), { ok: true, removed: true });
+    assert.equal(o.log.length, 0);
+  }],
+  ["outreach: long shot needs a finished check that found nobody, 100+ applicants and fit under 85", () => {
+    const empty = outreachSchema.parse({ checkedAt: "2026-11-20" });
+    assert.deepEqual(
+      [
+        isLongShot({ applicants: 100, fitScore: 84, outreach: empty }),
+        isLongShot({ applicants: 100, fitScore: 85, outreach: empty }),
+        isLongShot({ applicants: 99, fitScore: 60, outreach: empty }),
+        isLongShot({ applicants: 100, fitScore: 84, outreach: null }),
+        isLongShot({ applicants: 100, fitScore: 84, outreach: outreachFixture() }),
+      ],
+      [true, false, false, false, false],
+    );
+  }],
+  ["outreach: ask first waits 2 business days from the ask (Fri → Tue)", () => {
+    const o = outreachFixture();
+    addLogEvent(o, "li:/in/ana-ruiz#linkedin_message", "sent", "2026-11-20T15:00:00.000Z");
+    assert.deepEqual(askStatus(o, new Date("2026-11-23T15:00:00.000Z")), { askFirst: true, sentAt: "2026-11-20T15:00:00.000Z", replied: false, waitOver: false });
+    assert.equal(askStatus(o, new Date("2026-11-24T15:00:00.000Z")).waitOver, true);
+  }],
+  ["outreach: a reply to the ask is seen; a hiring-team note is not an ask", () => {
+    const o = outreachFixture();
+    addLogEvent(o, "name:bo lee|vp product#linkedin_connect", "sent", "2026-11-20T15:00:00.000Z");
+    assert.deepEqual(askStatus(o, new Date("2026-11-30T15:00:00.000Z")), { askFirst: true, sentAt: null, replied: false, waitOver: false });
+    addLogEvent(o, "li:/in/ana-ruiz#linkedin_message", "sent", "2026-11-20T15:00:00.000Z");
+    addLogEvent(o, "li:/in/ana-ruiz#linkedin_message", "replied", "2026-11-21T15:00:00.000Z");
+    assert.equal(askStatus(o, new Date("2026-11-21T16:00:00.000Z")).replied, true);
+    assert.equal(askStatus(null, new Date()).askFirst, false);
+  }],
+  ["outreach: month counters count only this calendar month", () => {
+    const a = outreachSchema.parse({ checkedAt: "2026-10-31", searches: [{ at: "2026-10-31T12:00:00.000Z", count: 3 }, { at: "2026-11-02T12:00:00.000Z", count: 4 }] });
+    const b = outreachFixture();
+    addLogEvent(b, "name:bo lee|vp product#linkedin_connect", "sent", "2026-11-20T15:00:00.000Z");
+    addLogEvent(b, "li:/in/ana-ruiz#linkedin_message", "sent", "2026-11-20T15:00:00.000Z");
+    const now = new Date("2026-11-25T00:00:00.000Z");
+    assert.deepEqual([searchesThisMonth([a, b, null], now), notesSentThisMonth([a, b, null], now)], [4, 1]);
+  }],
+  ["outreach: unbacked numbers in drafts; none backed without sources", () => {
+    const drafts = [{ id: "d1", subject: "Growth at Acme", text: "I grew signups 47% and ran 50+ experiments in 2025." }];
+    assert.deepEqual(unbackedInDrafts(drafts, new Set(["50"])), [{ draftId: "d1", token: "47%" }]);
+    assert.deepEqual(unbackedInDrafts(drafts, null).map((h) => h.token), ["47%", "50+"]);
+  }],
   ["USD pay names its currency", () => assert.equal(formatComp({ compMin: 240000, compMax: 320000, currency: "USD", compSource: "posting" }), "$240k–$320k USD, posted")],
   ["CAD pay shows a USD conversion", () => assert.match(formatComp({ compMin: 255500, compMax: 365000, currency: "CAD", compSource: "company_site" }), /^\$256k–\$365k CAD \(≈ \$\d+k–\$\d+k USD\)/)],
 ];

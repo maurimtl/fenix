@@ -107,6 +107,61 @@ export const answerSchema = z.looseObject({
   updatedAt: optIsoDate,
 });
 
+export const OUTREACH_RELATIONS = ["first_degree", "second_degree", "past_colleague", "hiring_team", "email_history"] as const;
+export const OUTREACH_CHANNELS = ["linkedin_message", "linkedin_connect", "email"] as const;
+export const OUTREACH_EVENTS = ["sent", "replied"] as const;
+/** LinkedIn caps a connection-request note at 200 characters on a free account. */
+export const CONNECT_NOTE_MAX = 200;
+
+export const outreachContactSchema = z.looseObject({
+  id: str.min(1),
+  name: str.min(1),
+  title: optStr,
+  linkedinUrl: optStr,
+  email: optStr,
+  relation: z.enum(OUTREACH_RELATIONS),
+  /** The mutual connection, for a 2nd-degree contact. */
+  via: optStr,
+  evidence: str.min(1),
+});
+
+export const outreachDraftSchema = z
+  .looseObject({
+    id: str.min(1),
+    contactId: str.min(1),
+    channel: z.enum(OUTREACH_CHANNELS),
+    subject: optStr,
+    text: str.min(1),
+    gmailDraftId: optStr,
+  })
+  .refine((d) => d.channel !== "linkedin_connect" || d.text.length <= CONNECT_NOTE_MAX, {
+    message: `a connection note is at most ${CONNECT_NOTE_MAX} characters`,
+    path: ["text"],
+  });
+
+/** A log entry keeps a copy of what went out, so replacing the drafts never orphans it. */
+export const outreachLogSchema = z.looseObject({
+  id: str.min(1),
+  draftId: str.min(1),
+  event: z.enum(OUTREACH_EVENTS),
+  at: isoDate,
+  to: str.min(1),
+  relation: z.enum(OUTREACH_RELATIONS).nullish(),
+  channel: z.enum(OUTREACH_CHANNELS),
+  text: str,
+});
+
+export const outreachSchema = z.looseObject({
+  checkedAt: isoDate,
+  /** Whether the LinkedIn account had Premium on the run; null when it couldn't be told. */
+  premium: z.boolean().nullish(),
+  /** One entry per run that ran filtered people searches for this job; feeds the month's total. */
+  searches: z.array(z.looseObject({ at: isoDate, count: z.number().int().nonnegative() })).default([]),
+  contacts: z.array(outreachContactSchema).max(20).default([]),
+  drafts: z.array(outreachDraftSchema).max(10).default([]),
+  log: z.array(outreachLogSchema).default([]),
+});
+
 export const jobSchema = z.looseObject({
   id: str.min(1),
   source: str.min(1),
@@ -153,6 +208,8 @@ export const jobSchema = z.looseObject({
   /** Linked CV version id. */
   cv: optStr,
   answers: z.array(answerSchema).default([]),
+  /** Warm route: people at the company, drafts the person sends, and a log of what went out. */
+  outreach: outreachSchema.nullish(),
   stageHistory: z
     .array(z.looseObject({ stage: z.enum(STAGES), at: isoDate, by: z.enum(STAGE_SET_BY) }))
     .default([]),
@@ -268,6 +325,9 @@ export type Settings = z.infer<typeof settingsSchema>;
 export type ProfileRecord = z.infer<typeof profileSchema>;
 export type CareerRecord = z.infer<typeof careerSchema>;
 export type JobRecord = z.infer<typeof jobSchema>;
+export type OutreachRecord = z.infer<typeof outreachSchema>;
+export type OutreachDraft = z.infer<typeof outreachDraftSchema>;
+export type OutreachContact = z.infer<typeof outreachContactSchema>;
 export type AnswerRecord = z.infer<typeof answerSchema>;
 export type CvRecord = z.infer<typeof cvSchema>;
 export type StoryRecord = z.infer<typeof storySchema>;
