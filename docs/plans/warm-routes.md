@@ -325,3 +325,24 @@ Verification: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm check:store` (a fixtu
 ## Status
 
 - in-progress: task 1
+- done: task 1: check:jobs 109/109 (13 outreach cases), tsc clean, 3f87e37
+- done: task 2: same commit (helpers share the file): business-day wait Fri→Tue and month counters tested, 3f87e37
+- in-progress: task 3
+- done: task 3: check:store 23/23 (round-trip, upsert keeps outreach), check:data green, tsc clean, 4302fce
+- in-progress: task 4
+- done: task 4: .scratch/outreach-api.py 17/17 against the dev server (scratch profile outreach-test), tsc clean, 4e9546e. Amended: companyOutreach and outreachLedger are one function, outreachView, since GET needs both from one read; profileSources added to lib/store/claims.ts so the PUT and unbackedInCv share one loader; the test script is Python (.scratch/outreach-api.py), not bash.
+- in-progress: task 5
+- done: task 5: check:jobs 111/111 (tab offered only with outreach; warm-route falls back to overview), tsc and lint clean; rendered page on the scratch profile shows the plan line, contacts by relation, Long shot with no contacts, Nobody found, c9a8f74
+- done: task 6: same commit (the panel renders the tab's content, so 5 and 6 landed together): Mark sent, Replied, Undo, 36/200 counter and the Sent earlier copy rendered; clipboard, reload and phone-width checks are in the Step 5 browser pass, c9a8f74
+- in-progress: task 7
+- in-progress: task 9 (apply hook written; branch check waits for task 7's live data)
+- done: task 11 (ahead of 8–10): check:store 24/24 (unsent unbacked draft blocks, sent one is a warning), check:jobs 111/111, tsc, lint, check:data green, ef2fc1d. Amended: unbackedInDrafts moved from lib/jobs/outreach.ts to lib/store/claims.ts so validate.ts (lib/store) doesn't import from lib/jobs.
+- done: task 7: live run on SimplePractice, PointClickCare, OpenAI (all PUT ok; 7 people searches, ledger 7; premium true; Warm route tab shows the plan for each; check:data green); the run fixed the skill (company id from page source, product-keyword search, former employees as first_degree, noreply senders) and the learnings, f0ba657. Amended: a link's digits no longer count under the number rule (claims.ts strips URLs) instead of the skill dropping links; the SimplePractice ask was reworded per cv-rules ('measured bets'). PointClickCare's posting was closed: flagged with postingClosedAt.
+- done: task 9: GET askStatus gives 'stop, send the ask' for SimplePractice and OpenAI and 'continue' for PointClickCare, matching the tab's plan line, f0ba657
+- in-progress: task 8
+- done: task 8: a Gmail draft in the skill's format (to his own address) has 'Best, / Mauricio' and the signature; its id on the scratch job shows 'In your Gmail drafts' and the subject on the tab. Finding: Gmail rewrites the signature's LinkedIn href to a google.com/url redirect even for an htmlBody-only draft (checked in the compose window); the email-draft memory said HTML avoids it, now corrected. Both test drafts deleted. No code change.
+- in-progress: task 10
+- done: task 10: live test, under-10 search (past week, Canada) page 2 gave 25 new cards with filters kept; hunt skill edited; check:hunt 152/152, 76d144c. The fresh-pass report check happens on the next real run.
+- ui pass: Playwright (.scratch/warm-ui.mjs) on the scratch job, 8/8: Copy fills the clipboard, Mark sent survives a reload, plan line follows (asked → replied), Undo back to Mark sent, no sideways scroll at 375px, tab marked current
+- review: 6 findings; 5 fixed (3358506): search ledger keyed by checkedAt (a retry counted twice), sources read inside the lock with a 500 on a failed read, emails and trailing punctuation skipped by the number check, outreachView only on the Warm route tab, a 404 mark refreshes the panel. 1 no change: askStatus already counts only sends to 1st-degree and past-colleague contacts, and an undone send leaves the log. Re-verified: outreach-api.py 18/18, warm-ui.mjs 8/8 twice, check:jobs 111/111, check:store 24/24, tsc, lint.
+- final: 3358506, 11/11 tasks done. Scratch profile outreach-test removed. Left for the first real runs: the fresh pass's report lines (task 10) and an email draft to a real contact (task 8 was checked with a test draft to his own address).
