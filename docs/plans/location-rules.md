@@ -144,3 +144,14 @@ Skipped: 6 tasks with every premise grepped in this session (classify's single c
 
 ## Status
 
+- in-progress: task 1
+- done: task 1: check:jobs 122/122 (11 new floor/verdict cases), check:store 24, tsc and lint clean; added HOME_CURRENCY to config.ts (no map existed); the onsite label now reads "On-site or hybrid outside <country>", c31c959
+- in-progress: task 2
+- done: task 2: tsc and lint clean; curl: a CAD country_ok job's gauge reads "vs $200k floor", a USD one "vs $250k floor" (checked after task 3's settings), 1a5c47e
+- in-progress: task 3
+- done: task 3: set-profile applied homeFloorUsd 200000, the new remoteRule, exceptions down to the OpenAI/Anthropic line; profile reads back with all three; check:data ok; data repo 6b7bb14
+- in-progress: task 4
+- amended task 4: the write is `reverdictJobs(profile, changes, write)` in lib/jobs/repo.ts (lock, classify, moveStage for agent stages, one commit), not an exported moveStage; the dry run and the write share it. Jobs are selected by verdict (onsite/us_only), not filterReason, since user-moved jobs (OpenAI Product Growth) no longer carry a remote reason. Matching reads locationText only (evidence mentions Canada in passing); a Canadian place counts only before any US place; "remote" means country_ok only when no US place is named (Stripe Mobile: Toronto office, remote in Spain/US → home_onsite). Script: `pnpm repair:location`, 158d856
+- task 4 dry run: 61 verdicts change, 40 stages move; Power Factors → FOUND, Toronto hybrid roles → FOUND/SHORTLISTED, OpenAI Product Growth → exception_ok and stays SHORTLISTED (user-set), Hello Heart not listed. --write waits for Mauricio.
+- done: task 5: old one-line onsite rule gone from fenix-hunt; check:hunt 152/152, e215b17
+- done: task 6: CLAUDE.md and architecture name the verdicts, the home floor and repair:location; lint, tsc, check:jobs 122, store 24, hunt 152, isolation 31, resolve, tailor, templates 32 green, 1824216
