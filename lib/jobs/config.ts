@@ -12,4 +12,5 @@ export const HOME_CURRENCY: Record<string, string> = {
   CA: "CAD",
   US: "USD",
   GB: "GBP",
+  ...Object.fromEntries(["AT", "BE", "DE", "ES", "FI", "FR", "GR", "IE", "IT", "LU", "NL", "PT"].map((c) => [c, "EUR"])),
 };

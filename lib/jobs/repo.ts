@@ -208,6 +208,8 @@ export async function reverdictJobs(profile: string, changes: Reverdict[], write
       if (reclassify) {
         moveStage(d, c.stage, "agent", now);
         d.filterReason = c.filterReason;
+      } else if (d.filterReason?.startsWith("remote:")) {
+        d.filterReason = d.stage === "FILTERED_OUT" ? "manual" : null;
       }
       out.push({ id: d.id, company: d.company, title: d.title, fit: d.fitScore ?? null, from, to: ch.verdict, stageFrom, stageTo: d.stage, kept: !reclassify });
       if (write) {

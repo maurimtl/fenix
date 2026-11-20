@@ -7,7 +7,7 @@ import { JobCard } from "@/components/job-card";
 import { PipelineTabs } from "@/components/pipeline-tabs";
 import { countFiltered, listJobs } from "@/lib/jobs/repo";
 import Link from "next/link";
-import { BOARD_STAGES, CLOSED_REASON_LABEL, LANE_CAP, STAGE_LABEL, stageHint, usdK } from "@/lib/jobs/format";
+import { BOARD_STAGES, CLOSED_REASON_LABEL, LANE_CAP, STAGE_LABEL, stageHint } from "@/lib/jobs/format";
 import { getSettings } from "@/lib/store/profiles";
 import { pageProfile } from "@/lib/http";
 import { filterBoard, parseBoardView, sortColumn, viewHref, type SearchParams } from "@/lib/jobs/board-view";
@@ -56,7 +56,7 @@ export default async function JobsBoard({
             <h2>No jobs yet</h2>
             <p>
               Claude reads LinkedIn in your Chrome, plus job boards and the companies you follow, and saves every role that
-              clears {usdK(settings.floorUsd)} and hires remotely in {settings.homeCountryName} here.
+              clears your pay floor and fits where you can work here.
             </p>
             <PromptBox text={prompts.hunt(who)} />
           </div>

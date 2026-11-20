@@ -4,20 +4,29 @@
 // exception_ok. Prints every change; --write stores them. Jobs the person moved keep their stage.
 import { reverdictJobs, type Reverdict } from "../lib/jobs/repo";
 import { readAllJobs } from "../lib/store/jobs";
+import { getSettings } from "../lib/store/profiles";
 import { assertSlug } from "../lib/store/paths";
 
 const args = process.argv.slice(2);
 const profile = assertSlug(args.find((a) => !a.startsWith("--")) ?? "");
 const write = args.includes("--write");
 
+// Only names that mean a Canadian place on their own: no Victoria, Regina, Waterloo or Ottawa, and no province codes that are
+// also country codes (NL, PE).
 const CANADA =
-  /\b(Canada|CAN|Ontario|Quebec|Québec|British Columbia|Alberta|Manitoba|Saskatchewan|Nova Scotia|New Brunswick|Newfoundland|Toronto|Montr[eé]al|Vancouver|Calgary|Edmonton|Ottawa|Waterloo|Mississauga|Brossard|Laval|Gatineau|Winnipeg|Halifax|Saskatoon|Regina|Richmond Hill|North York|Markham|Kitchener|Victoria)\b|,\s*(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)\b/;
+  /\b(Canada|CAN|Ontario|Quebec|Québec|British Columbia|Alberta|Manitoba|Saskatchewan|Nova Scotia|New Brunswick|Newfoundland|Toronto|Montr[eé]al|Vancouver|Calgary|Edmonton|Mississauga|Brossard|Gatineau|Winnipeg|Halifax|Saskatoon|Richmond Hill|North York|Markham|Kitchener)\b|,\s*(ON|QC|BC|AB)\b/;
+// Any US place listed before the Canadian one keeps the job as it was; the dry run is the check on what this misses.
 const US =
-  /\b(USA|United States|U\.S\.|US|San Francisco|New York|NYC|Seattle|Boston|Chicago|Bellevue|Kirkland|Palo Alto|Santa Clara|Mountain View|Redmond|Washington|California|Texas|Illinois|Massachusetts|Pennsylvania)\b|,\s*(AL|AZ|CA|CO|CT|FL|GA|IL|MA|MD|MI|MN|NC|NJ|NY|OH|OR|PA|TX|UT|VA|WA|WI)\b/;
+  /\b(USA|United States|U\.S\.|US|San Francisco|Bay Area|New York|NYC|Seattle|Boston|Chicago|Bellevue|Kirkland|Palo Alto|Santa Clara|Mountain View|Redmond|Austin|Denver|Atlanta|Los Angeles|Miami|Dallas|Houston|Phoenix|Philadelphia|Pittsburgh|Portland|San Diego|San Jose|Washington|California|Texas|Illinois|Massachusetts|Pennsylvania|Colorado|Georgia|Florida|Virginia|North Carolina|Utah|Arizona|Oregon|Michigan|Minnesota|Ohio|New Jersey)\b|,\s*(AL|AZ|CA|CO|CT|DC|FL|GA|IL|MA|MD|MI|MN|NC|NJ|NY|OH|OR|PA|TN|TX|UT|VA|WA|WI)\b/;
 const EXCEPTION_COMPANY = /^(openai|anthropic)$/i;
 const EXCEPTION_CITY = /San Francisco|New York|\bNYC\b/i;
 
 const at = (re: RegExp, s: string) => s.search(re);
+
+// The relocation rule applies only to a person whose exceptions say so.
+const relocates = (await getSettings(profile)).exceptions.some(
+  (e) => /openai|anthropic/i.test(e) && /san francisco|new york/i.test(e) && /relocat|move/i.test(e),
+);
 
 const changes: Reverdict[] = [];
 for (const { data: d } of await readAllJobs(profile)) {
@@ -32,7 +41,7 @@ for (const { data: d } of await readAllJobs(profile)) {
       verdict: remote ? "country_ok" : "home_onsite",
       note: remote ? `listed as remote in Canada (${loc})` : `on-site or hybrid in Canada (${loc}), which the location rule now accepts`,
     });
-  } else if (d.remoteVerdict === "onsite" && EXCEPTION_COMPANY.test(d.company.trim()) && EXCEPTION_CITY.test(loc)) {
+  } else if (relocates && d.remoteVerdict === "onsite" && EXCEPTION_COMPANY.test(d.company.trim()) && EXCEPTION_CITY.test(loc)) {
     changes.push({ id: d.id, verdict: "exception_ok", note: "Exception: will relocate to SF or NYC for OpenAI or Anthropic" });
   }
 }

@@ -48,9 +48,12 @@ export function stageValue(stage: JobStage, closedReason: ClosedReason | null): 
   return stage === "CLOSED" && closedReason ? `CLOSED:${closedReason}` : stage;
 }
 
-export function stageHint(stage: JobStage, s: Pick<Settings, "floorUsd" | "homeCountryName">): string | undefined {
+export function stageHint(stage: JobStage, s: Pick<Settings, "floorUsd" | "homeFloorUsd" | "homeCountryName">): string | undefined {
   if (stage === "FOUND") return "Salary, remote policy or posting age needs a look";
-  if (stage === "SHORTLISTED") return `Clears ${usdK(s.floorUsd)}, remote from ${s.homeCountryName}`;
+  if (stage === "SHORTLISTED")
+    return s.homeFloorUsd != null
+      ? `Clears ${usdK(s.floorUsd)} (${usdK(s.homeFloorUsd)} in ${s.homeCountryName}), location fits`
+      : `Clears ${usdK(s.floorUsd)}, location fits`;
   if (stage === "CV_READY") return "Tailored CV drafted, ready to apply";
 }
 
