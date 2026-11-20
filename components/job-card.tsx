@@ -3,6 +3,7 @@ import type { Job } from "@/lib/store/jobs";
 import { CompGauge } from "@/components/comp-gauge";
 import { JobStageSelect } from "@/components/job-stage-select";
 import { CLOSED_REASON_LABEL, REMOTE_TONE, checkLabel, compConfirmed, formatComp, noReplyDays, remoteLabel, stageDateLabel, usdRange } from "@/lib/jobs/format";
+import { floorFor } from "@/lib/jobs/classify";
 import { ageLine, freshness } from "@/lib/jobs/freshness";
 import type { Settings } from "@/lib/store/schemas";
 import { pagePath } from "@/lib/profile-url";
@@ -29,7 +30,7 @@ export function JobCard({ job, settings, profile, now }: { job: Job; settings: S
         <span className="money">{formatComp(job)}</span>
         {job.fitScore != null && <span className="fit">Fit {job.fitScore}</span>}
       </div>
-      <CompGauge minUsd={minUsd} maxUsd={maxUsd} confirmed={compConfirmed(job.compSource)} floorUsd={settings.floorUsd} />
+      <CompGauge minUsd={minUsd} maxUsd={maxUsd} confirmed={compConfirmed(job.compSource)} floorUsd={floorFor(job, settings)} />
 
       {job.stage === "CLOSED" && (
         <div className={`closed-reason closed-${job.closedReason ?? "none"}`}>

@@ -6,6 +6,7 @@ import { prompts } from "@/lib/start/prompts";
 import { promptWho } from "@/lib/start/progress";
 import { interviewsForJob } from "@/lib/store/interviews";
 import { CompGauge } from "@/components/comp-gauge";
+import { floorFor } from "@/lib/jobs/classify";
 import { FitNotes } from "@/components/fit-notes";
 import { Markdown } from "@/components/markdown";
 import { summaryItems } from "@/lib/jobs/notes";
@@ -204,7 +205,7 @@ export default async function JobDetail({
             <section className="fact">
               <h2>Salary</h2>
               <p className="money money-lg">{formatComp(job)}</p>
-              <CompGauge minUsd={minUsd} maxUsd={maxUsd} confirmed={compConfirmed(job.compSource)} floorUsd={settings.floorUsd} large />
+              <CompGauge minUsd={minUsd} maxUsd={maxUsd} confirmed={compConfirmed(job.compSource)} floorUsd={floorFor(job, settings)} large />
               {job.compEvidence && <blockquote>{job.compEvidence}</blockquote>}
             </section>
 
