@@ -80,6 +80,7 @@ Built 2026-11-15. Every board slug was read from the company's own careers page,
 - Typeface — AI marketing content — `typeface:greenhouse` (confirmed by postings) — known
 - Tavus — AI video avatars — `tavus:ashby` — known
 - 11x — AI sales agents — `11x:ashby` (linked from its careers page; no open roles on 2026-11-15) — known
+- Tailscale — identity-based networking, Aperture AI gateway — `tailscale:greenhouse` (confirmed by postings) — moved from watchlist.txt 2026-11-21
 
 Already watched before this list: Anthropic, OpenAI, xAI, Cursor, Cohere, Writer, Gamma, Lovable, Replit.
 

@@ -89,11 +89,15 @@ On `/search/results/content/` each post is a `[role=listitem]` (6 to 12 after sc
 
 On `/search/results/content/` with `datePosted="past-24h"` and `sortBy="date_posted"`, each of the five hiring queries showed only 3 posts, and scrolling loaded no more (15 judged in all, against about 30 a query on 2026-11-13). Try `past-week` or dropping the sort when a past-24h query returns 3.
 
+## Search-results pages kept `sessionStorage` and allowed `eval` (2026-11-20)
+
+Unlike 2026-11-13, a card parser stored in `sessionStorage` survived every navigation between `/jobs/search-results/` pages and ran with `eval(sessionStorage.x)`, so one store of all cards (746 across 40 pages) could be built across queries and dumped once into a `<pre>` for `get_page_text`. Posts search (`/search/results/content/`) allowed the same. Check with a one-line test before relying on it; fall back to pasting the script per page.
+
 ## Warm-route people search (tested 2026-11-20)
 
 - `https://www.linkedin.com/search/results/people/?network=%5B%22F%22%2C%22S%22%5D&currentCompany=%5B%22<id>%22%5D` works: 1st and 2nd degree only, filter kept in the address. Each card shows degree, headline, mutual connections and a Connect, Follow or Message button (never click). Without `network`, 3rd+ people appear too.
 - `keywords=` with `currentCompany` works and finds title matches (a 1st-degree Head of Product turned up that way when the plain search showed only marketing and growth people). `pastCompany=%5B"<id>","<id>"%5D` is honored; it returned "No results found" for PointClickCare.
-- The company id is not in the company page's links. On `/company/<slug>/`, read it from the page source: the id in `organizationDashCompaniesByUniversalName ... urn:li:fsd_company:<id>` (the first `fsd_company` id is the page's own; later ones are other pages). Ids: SimplePractice 2686631, PointClickCare 50625, OpenAI 11130470, Constant Contact 13156, Fellow.ai (`/company/fellow-ai/`) 11062575 (not confirmed: the past-company search on it gave no overlap).
+- The company id is not in the company page's links. On `/company/<slug>/`, read it from the page source: the id in `organizationDashCompaniesByUniversalName ... urn:li:fsd_company:<id>` (the first `fsd_company` id is the page's own; later ones are other pages). Ids: SimplePractice 2686631, PointClickCare 50625, OpenAI 11130470, Constant Contact 13156, Fellow.ai (`/company/fellow-ai/`) 11062575 (not confirmed: the past-company search on it gave no overlap). Tailscale 35653234, Top Hat (`/company/top-hat-hq/`, not `/top-hat/`) 925855, 1Password 18648301, Consilio (`/company/consilio-llc/`; `/consilio/` is another company, 241404) 5505. Dutch Vet (`/company/dutchpet/`) 74357540. Take the slug from the posting's company link, not a guess.
 - A job posting (`/jobs/view/<id>/`) carries no "Meet the hiring team" block when the hirer didn't add one (none on SimplePractice or PointClickCare), and no "connections work here" line; that line appears only on the job cards in the "more jobs" list. A closed posting reads "No longer accepting applications".
 - Premium: a "Premium" label sits above his name in the left profile card on the feed.
 - A former employee (Smita, ex-SimplePractice CMO) is not in a `currentCompany` search; she showed up only as the mutual connection on the 2nd-degree cards.
@@ -101,3 +105,11 @@ On `/search/results/content/` with `datePosted="past-24h"` and `sortBy="date_pos
 ## Under-10-applicants search pages (2026-11-20)
 
 `/jobs/search-results/?keywords=…&geoId=101174742&f_EA=true&f_TPR=r604800` showed 58 results; `&start=25` kept both filters and gave 25 cards, none repeated from page 1, all under a day old. The cards' ids came from `div[role=button][componentkey]` as above.
+
+## Uncapped fresh passes run deep on broad queries (2026-11-21)
+
+With no page cap, the past-24-hours pass for "product growth" OR … OR "AI product" in Canada kept returning full pages of 25 well past page 10: the OR keywords match almost every product or AI job posted that day. Pages 5–14 held nothing at director level that was not already stored. The run stopped a query after 3 pages in a row with no new plausible card (pages read: 3, 14, 1 and 5 for the four Canada queries; 4, 4, 1 and 3 in the under-10-applicants pass).
+
+## `eval(sessionStorage.x)` refused after a full navigation (2026-11-21)
+
+Unlike 2026-11-20, `eval` of a stored script on `/search/results/content/` after a fresh navigation failed with LinkedIn's CSP ("'unsafe-eval' is not an allowed source"). Paste the script per page. Storing card rows in `sessionStorage` across job-search pages still worked, and dumping them into a `<pre>` for `get_page_text` avoided the 1,000-character tool-output cut.

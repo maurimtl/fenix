@@ -125,3 +125,13 @@ On Runway's Ashby form (2026-11-15) the Location autocomplete answered "No resul
 - X Latest (`f=live`) for the hiring queries showed tweets back to Nov 12 a week later: few new posts a day, so most of the ~170 read were already old.
 - Cursor's Ashby board (`cursor`) now lists SpaceXSI roles (Grok, X), e.g. "Regional Director, AI Deployment, Federal".
 - ElevenLabs' board timed out in `scan.py` (one run; retry before changing anything). 11x answered NOT FOUND: it has moved boards or closed hiring.
+
+## 2026-11-20 full hunt
+
+- 11x answered NOT FOUND again, but 11x.ai/careers still links `jobs.ashbyhq.com/11x`: the board is empty, not moved. Keep the watchlist line.
+- hiring.cafe opened on United States again. After switching to Canada the "203 jobs · 62 companies" line did not change; the page title ("… Jobs in Canada") and the card locations did. Check the title instead.
+- Remote Rocketship's /ca/ director page listed Brim Financial's "Director, Product" (CA$130k–200k, first seen August), and Jobgether's Flashfood listing appeared there 16 hours after Flashfood's Greenhouse posting.
+
+## A product role without "product" in its title slips past the scan (2026-11-21)
+
+1Password's Ashby board lists "Director of Agent Access" (posted 2026-11-13, remote US or Canada); its description calls the role "Director of Product, AI Growth", which he had already applied to. The scan keeps titles with product or growth words, so a renamed role like this is missed; Lenny's Jobs surfaced it.

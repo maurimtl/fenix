@@ -56,7 +56,6 @@ clickhouse:ashby
 supabase:ashby
 samsara:greenhouse
 render:ashby
-tailscale:greenhouse
 # Excluded: lightspeedhq (pays well under the floor; confirmed by a contact there, 2026-11-06)
 anthropic:greenhouse
 openai:ashby

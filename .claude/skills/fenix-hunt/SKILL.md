@@ -36,8 +36,8 @@ One Fenix profile per run, `<p>` below (a folder in `data/`). If there's only on
 | | Full hunt | Fresh pass |
 |---|---|---|
 | Script sources (`scan.py`) | once; every role it prints is judged, with no limit (no page loads) | the same |
-| LinkedIn past-24-hours pass | every saved query for the home country: page 1, then the next page while the last one was full (25 cards), up to 4 | the same |
-| LinkedIn under-10-applicants pass | every saved query for the home country, past week: page 1, then the next page while the last one was full, up to 4 | the same |
+| LinkedIn past-24-hours pass | every saved query for the home country: page 1, then the next page while the last one was full (25 cards), up to 10 | the same |
+| LinkedIn under-10-applicants pass | every saved query for the home country, past week: page 1, then the next page while the last one was full, up to 10 | the same |
 | LinkedIn saved queries as written | **every** query in `settings.queries`, ≤ 4 result pages each (100 cards) | skipped |
 | Postings opened in the browser (all sources) | ≤ 100 | ≤ 50 |
 | Company-site visits | ≤ 30 | ≤ 10 |
@@ -70,7 +70,7 @@ LinkedIn (as of 2026-11-06) redirects `/jobs/search/` to `/jobs/search-results/`
 - Natural-language keywords work. Adding a country to a search set in another country is mostly ignored, so search from the person's own country first.
 
 - **There is no newest-first sort.** `sortBy=DD` is dropped from the address and the order stays LinkedIn's relevance order (tested 2026-11-13). Fresh jobs are reached with the two passes below and by reading more pages.
-- **Paging:** add `&start=25`, `&start=50`, `&start=75` for pages 2 to 4 (25 cards a page).
+- **Paging:** add `&start=25`, `&start=50`, `&start=75` and so on, 25 cards a page.
 - **Each card shows its age** as text: "Posted 18 hours ago", "Posted 2 weeks ago", "Reposted 1 day ago". Some promoted cards show none.
 
 Queries: **every** query in the person's `settings.queries`, in order; none is skipped for being past a count. Each says the location, time window and keywords. The person may override them in their request; use theirs.
@@ -79,8 +79,8 @@ Queries: **every** query in the person's `settings.queries`, in order; none is s
 
 Applying early matters (the person's scale is in `hunt-profile.md`), so run the searches in this order:
 
-1. **Past 24 hours:** every saved query for the person's own country with `f_TPR=r86400`. Read page 1; while the page just read had 25 cards, read the next (`start=25`, `50`, `75`), up to 4 pages.
-2. **Under 10 applicants:** the same queries with `f_EA=true&f_TPR=r604800` (keep `geoId`), paged the same way, up to 4 pages. This is LinkedIn's "Under 10 applicants" filter; it surfaces roles few people have seen, and these are the ones a cold application can still land (crowded postings, 100+ applicants, mostly need a referral). Paging tested 2026-11-20: page 2 held 25 new cards.
+1. **Past 24 hours:** every saved query for the person's own country with `f_TPR=r86400`. Read page 1; while the page just read had 25 cards, read the next (`start=25`, `50`, `75`, …) until a page comes back with fewer than 25, up to 10 pages: these are the fresh roles a cold application can still land. The broad queries fill page after page with loose matches, so 10 is the stop.
+2. **Under 10 applicants:** the same queries with `f_EA=true&f_TPR=r604800` (keep `geoId`), paged the same way, up to 10 pages. This is LinkedIn's "Under 10 applicants" filter; it surfaces roles few people have seen, and these are the ones a cold application can still land (crowded postings, 100+ applicants, mostly need a referral). Paging tested 2026-11-20: page 2 held 25 new cards.
 3. **The saved queries as written** (past week or past month), up to 4 pages each.
 
 From all three, build one candidate list (id, title, company, location, pay, age), drop the known ids, and open postings **youngest first**: hours before days, days before weeks, a card with no age last. When the opened-postings bound runs out, the unread candidates are the oldest ones; say how many were left and how old.
@@ -201,7 +201,7 @@ The same role often appears on LinkedIn and on the company board. Before saving 
      - `sponsorship_offered`: posting says it sponsors visas.
      - `home_onsite`: on-site or hybrid in the person's home country (`homeCountryName`). Passes; pay is held to `homeFloorUsd`.
      - `exception_ok`: on-site or hybrid elsewhere, covered by one of `settings.exceptions`. Passes; `remoteEvidence` starts with "Exception: " and names it (e.g. "Exception: will relocate to SF or NYC for OpenAI or Anthropic"). Match the company exactly: "Ode with Anthropic" is not Anthropic.
-     - `us_only`: must live or be authorized to work in a country the person can't work in (for example "must reside in the US" or a US-state list), without sponsorship.
+     - `us_only`: must live or be authorized to work in a country the person can't work in (for example "must reside in the US" or a US-state list), without sponsorship. Also `us_only` when the person's memory has a sponsorship screen-out rule and the role is based in a country they need a visa for at a large employer that asks the sponsorship question on its form (banks, enterprises on Workday, BrassRing, Oracle or Taleo); say which in `remoteEvidence`.
      - `onsite`: on-site or hybrid outside the home country, and no exception covers it. Read `settings.exceptions` before saving one.
      A listing that says remote in the home country ("Canada (Remote)", "Remote, Ontario") is never `onsite` or `us_only`: it is `country_ok`, or `unclear` if the posting contradicts it (then say so in `remoteEvidence`). A role listing several offices counts as `home_onsite` when one of them is in the home country.
      - `unclear`: says remote but doesn't say where. Check the careers page before settling on `unclear`. Salary posted + no remote mention usually means not remote — read carefully.

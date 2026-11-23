@@ -24,6 +24,7 @@ description: Use when someone asks to apply to a job saved in their Fenix pipeli
 ## Steps
 
 1. **Fenix is up:** `curl -s -o /dev/null -w '%{http_code}' http://localhost:3007/p/<p>/jobs/<id>` → `200`. If not, ask the person to start it; don't start it yourself.
+1b. **Sponsorship screen-out:** if the person's memory has a sponsorship rule, check it before anything else. A role it rules out (based where they need a visa, at a large employer whose form asks about sponsorship, or a posting that refuses sponsorship) is not applied to: say so and `PATCH` it to `{"stage":"CLOSED","closedReason":"passed"}`.
 2. **Warm route first:** `curl -s localhost:3007/api/p/<p>/jobs/<id>/outreach`.
    - `outreach` is null: run the fenix-warm-route skill for this job, then read the route again.
    - `askStatus.askFirst` and no `sentAt`: someone the person knows works there. Show the referral-ask draft (the job's Warm route tab) and stop: the person sends it, and the application waits for a reply or 2 business days.
