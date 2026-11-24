@@ -118,7 +118,7 @@ export const answerSchema = z.looseObject({
 });
 
 export const OUTREACH_RELATIONS = ["first_degree", "second_degree", "past_colleague", "hiring_team", "email_history"] as const;
-export const OUTREACH_CHANNELS = ["linkedin_message", "linkedin_connect", "email"] as const;
+export const OUTREACH_CHANNELS = ["linkedin_message", "linkedin_connect", "email", "x_message"] as const;
 export const OUTREACH_EVENTS = ["sent", "replied"] as const;
 /** LinkedIn caps a connection-request note at 200 characters on a free account. */
 export const CONNECT_NOTE_MAX = 200;
@@ -128,6 +128,7 @@ export const outreachContactSchema = z.looseObject({
   name: str.min(1),
   title: optStr,
   linkedinUrl: optStr,
+  xUrl: optStr,
   email: optStr,
   relation: z.enum(OUTREACH_RELATIONS),
   /** The mutual connection, for a 2nd-degree contact. */
@@ -159,10 +160,13 @@ export const outreachLogSchema = z.looseObject({
   relation: z.enum(OUTREACH_RELATIONS).nullish(),
   channel: z.enum(OUTREACH_CHANNELS),
   text: str,
+  /** The person's profile link, on a message logged by hand (no contact is stored for it). */
+  url: optStr,
 });
 
 export const outreachSchema = z.looseObject({
-  checkedAt: isoDate,
+  /** Absent when the record only holds messages logged by hand and no warm-route check has run. */
+  checkedAt: isoDate.nullish(),
   /** Whether the LinkedIn account had Premium on the run; null when it couldn't be told. */
   premium: z.boolean().nullish(),
   /** One entry per run that ran filtered people searches for this job; feeds the month's total. */

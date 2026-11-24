@@ -133,7 +133,7 @@ export default async function JobDetail({
             {isLongShot(job) && (
               <p className="banner banner-check">Long shot: 100+ applicants, nobody found at the company, fit under 85.</p>
             )}
-            {job.outreach && !isLongShot(job) && job.outreach.contacts.length === 0 && (
+            {job.outreach?.checkedAt && !isLongShot(job) && job.outreach.contacts.length === 0 && (
               <p className="muted small">Warm route checked {new Date(job.outreach.checkedAt).toLocaleDateString("en-CA")}: nobody found.</p>
             )}
 

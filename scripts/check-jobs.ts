@@ -9,7 +9,7 @@ import { jobInputSchema } from "../lib/jobs/schema";
 import { boardDate } from "../lib/jobs/posted-date";
 import { parseNotes, summaryItems } from "../lib/jobs/notes";
 import { jobTabs, pickTab } from "../lib/jobs/tabs";
-import { addLogEvent, askStatus, contactId, draftId, isLongShot, notesSentThisMonth, searchesThisMonth, undoLogEvent } from "../lib/jobs/outreach";
+import { addLogEvent, askStatus, contactId, draftId, isLongShot, notesSentThisMonth, recordSent, searchesThisMonth, undoLogEvent } from "../lib/jobs/outreach";
 import { unbackedInDrafts } from "../lib/store/claims";
 import { outreachSchema } from "../lib/store/schemas";
 
@@ -440,6 +440,23 @@ const extra: [string, () => void][] = [
     assert.deepEqual(undoLogEvent(o, `${d}@replied`), { ok: true, removed: true });
     assert.deepEqual(undoLogEvent(o, `${d}@sent`), { ok: true, removed: true });
     assert.equal(o.log.length, 0);
+  }],
+  ["outreach: an X profile keys the contact by its path", () =>
+    assert.equal(contactId({ name: "Alex Miller", xUrl: "https://x.com/AlexLMiller/" }), "x:/alexlmiller")],
+  ["outreach: a message logged by hand goes in the log only, numbers and all, and can take a reply", () => {
+    const o = outreachSchema.parse({});
+    assert.equal(o.checkedAt, undefined);
+    const m = { name: "Alex Miller", xUrl: "https://x.com/alexlmiller", relation: "hiring_team", channel: "x_message", text: "Your #2 and #4 sound like me. 15 minutes? 47%", at: "2026-11-24T22:30:00.000Z" } as const;
+    const r = recordSent(o, m);
+    assert.deepEqual(r, { logged: true, draftId: "hand:x:/alexlmiller#x_message#2026-11-24T22:30:00.000Z" });
+    assert.deepEqual(recordSent(o, m), { logged: false, draftId: r.draftId });
+    assert.deepEqual(o.contacts, []);
+    assert.deepEqual([o.log[0].id, o.log[0].to, o.log[0].channel, o.log[0].text, o.log[0].url],
+      ["hand:x:/alexlmiller#x_message#2026-11-24T22:30:00.000Z@sent", "Alex Miller", "x_message", "Your #2 and #4 sound like me. 15 minutes? 47%", "https://x.com/alexlmiller"]);
+    assert.deepEqual(addLogEvent(o, r.draftId, "replied", "2026-11-25T10:00:00.000Z"), { ok: true, logged: true });
+    assert.equal(recordSent(o, { ...m, at: "2026-11-30T10:00:00.000Z" }).logged, true);
+    assert.equal(o.log.length, 3);
+    assert.equal(isLongShot({ applicants: 500, fitScore: 10, outreach: o }), false);
   }],
   ["outreach: long shot needs a finished check that found nobody, 100+ applicants and fit under 85", () => {
     const empty = outreachSchema.parse({ checkedAt: "2026-11-20" });

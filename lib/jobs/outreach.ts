@@ -10,16 +10,19 @@ export const ASK_WAIT_BUSINESS_DAYS = 2;
 export const FREE_CONNECT_NOTES_PER_MONTH = 3;
 
 /** Stable per person, so a retried save rewrites the same contact instead of adding one. */
-export function contactId(c: { name: string; title?: string | null; linkedinUrl?: string | null; email?: string | null }): string {
-  if (c.linkedinUrl) {
-    try {
-      return `li:${new URL(c.linkedinUrl).pathname.replace(/\/+$/, "").toLowerCase()}`;
-    } catch {
-      return `li:${c.linkedinUrl.trim().replace(/\/+$/, "").toLowerCase()}`;
-    }
-  }
+export function contactId(c: { name: string; title?: string | null; linkedinUrl?: string | null; xUrl?: string | null; email?: string | null }): string {
+  if (c.linkedinUrl) return `li:${urlPath(c.linkedinUrl)}`;
+  if (c.xUrl) return `x:${urlPath(c.xUrl)}`;
   if (c.email) return `mail:${c.email.trim().toLowerCase()}`;
   return `name:${c.name.trim().toLowerCase()}|${(c.title ?? "").trim().toLowerCase()}`;
+}
+
+function urlPath(url: string): string {
+  try {
+    return new URL(url).pathname.replace(/\/+$/, "").toLowerCase();
+  } catch {
+    return url.trim().replace(/\/+$/, "").toLowerCase();
+  }
 }
 
 export const draftId = (contact: string, channel: Channel) => `${contact}#${channel}`;
@@ -50,6 +53,39 @@ export function addLogEvent(
     text: sent?.text ?? draft!.text,
   });
   return { ok: true, logged: true };
+}
+
+export type SentMessage = {
+  name: string;
+  title?: string | null;
+  linkedinUrl?: string | null;
+  xUrl?: string | null;
+  email?: string | null;
+  relation: OutreachContact["relation"];
+  channel: Channel;
+  text: string;
+  at: string;
+};
+
+/**
+ * Logs a message the person wrote and sent themselves. It goes in the log only: no contact, no draft, no number check.
+ * Keyed by its send time, so a retry is a no-op and a second message to the same person is its own entry.
+ */
+export function recordSent(o: OutreachRecord, m: SentMessage): { logged: boolean; draftId: string } {
+  const id = `hand:${draftId(contactId(m), m.channel)}#${m.at}`;
+  if (o.log.some((l) => l.id === logId(id, "sent"))) return { logged: false, draftId: id };
+  o.log.push({
+    id: logId(id, "sent"),
+    draftId: id,
+    event: "sent",
+    at: m.at,
+    to: m.name,
+    relation: m.relation,
+    channel: m.channel,
+    text: m.text,
+    url: m.linkedinUrl ?? m.xUrl ?? null,
+  });
+  return { logged: true, draftId: id };
 }
 
 /** Takes back one mark. A send that has a reply stays until the reply is taken back. */

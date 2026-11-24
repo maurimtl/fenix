@@ -25,6 +25,7 @@ const CHANNEL: Record<OutreachRecord["drafts"][number]["channel"], string> = {
   linkedin_message: "LinkedIn message",
   linkedin_connect: "Connection note",
   email: "Email",
+  x_message: "X message",
 };
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-CA");
 
@@ -64,22 +65,24 @@ export function OutreachPanel({ jobId, view }: { jobId: string; view: View }) {
     <section className="block">
       <h2>Warm route</h2>
       <p className="muted small">
-        Checked {day(o.checkedAt)}
+        {o.checkedAt ? `Checked ${day(o.checkedAt)}` : "Not checked yet"}
         {o.premium === true ? " · LinkedIn Premium" : o.premium === false ? " · free LinkedIn account" : ""}
       </p>
-      <p className="warm-plan">
-        {ask.askFirst
-          ? ask.replied
-            ? "They replied: apply when ready."
-            : ask.sentAt
-              ? ask.waitOver
-                ? `Asked ${day(ask.sentAt)}, no reply after 2 business days: apply now.`
-                : `Asked ${day(ask.sentAt)}: apply after a reply or 2 business days.`
-              : "Ask first: send the referral ask, then apply after a reply or 2 business days."
-          : o.contacts.length
-            ? "Apply now, then send the hiring-team note."
-            : "Nobody found at this company."}
-      </p>
+      {(o.checkedAt || ask.askFirst || ask.sentAt) && (
+        <p className="warm-plan">
+          {ask.askFirst || (!o.checkedAt && ask.sentAt)
+            ? ask.replied
+              ? "They replied: apply when ready."
+              : ask.sentAt
+                ? ask.waitOver
+                  ? `Asked ${day(ask.sentAt)}, no reply after 2 business days: apply now.`
+                  : `Asked ${day(ask.sentAt)}: apply after a reply or 2 business days.`
+                : "Ask first: send the referral ask, then apply after a reply or 2 business days."
+            : o.contacts.length
+              ? "Apply now, then send the hiring-team note."
+              : "Nobody found at this company."}
+        </p>
+      )}
       {sameCompany.flatMap((j) =>
         j.log
           .filter((l) => l.event === "sent")
