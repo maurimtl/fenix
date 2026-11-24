@@ -97,8 +97,8 @@ export function OutreachPanel({ jobId, view }: { jobId: string; view: View }) {
         <ul className="warm-contacts">
           {o.contacts.map((c) => (
             <li key={c.id}>
-              {c.linkedinUrl ? (
-                <a href={c.linkedinUrl} target="_blank" rel="noreferrer">
+              {c.linkedinUrl || c.xUrl ? (
+                <a href={(c.linkedinUrl || c.xUrl)!} target="_blank" rel="noreferrer">
                   {c.name}
                 </a>
               ) : (
@@ -156,15 +156,36 @@ export function OutreachPanel({ jobId, view }: { jobId: string; view: View }) {
         <>
           <h3>Sent earlier</h3>
           <dl className="answers">
-            {earlier.map((l) => (
-              <div key={l.id}>
-                <dt>
-                  {CHANNEL[l.channel]} to {l.to}, {day(l.at)}
-                  {entry(l.draftId, "replied") && " · replied"}
-                </dt>
-                <dd className="prose">{l.text}</dd>
-              </div>
-            ))}
+            {earlier.map((l) => {
+              const replied = entry(l.draftId, "replied");
+              return (
+                <div key={l.id}>
+                  <dt>
+                    {CHANNEL[l.channel]} to{" "}
+                    {l.url ? (
+                      <a href={l.url} target="_blank" rel="noreferrer">
+                        {l.to}
+                      </a>
+                    ) : (
+                      l.to
+                    )}
+                    , {day(l.at)}
+                    {replied && ` · replied ${day(replied.at)}`}
+                  </dt>
+                  <dd className="prose">{l.text}</dd>
+                  <dd className="warm-actions">
+                    {!replied && (
+                      <button className="btn" disabled={busy} onClick={() => change("POST", { draftId: l.draftId, event: "replied" })}>
+                        Replied
+                      </button>
+                    )}
+                    <button className="btn" disabled={busy} onClick={() => change("DELETE", { logId: (replied ?? l).id })}>
+                      Undo
+                    </button>
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         </>
       )}
