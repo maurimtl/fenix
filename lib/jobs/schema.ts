@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { outreachContactSchema, outreachDraftSchema, OUTREACH_EVENTS } from "@/lib/store/schemas";
+import { outreachContactSchema, outreachDraftSchema, OUTREACH_CHANNELS, OUTREACH_EVENTS, OUTREACH_RELATIONS } from "@/lib/store/schemas";
 import { FX_TO_USD } from "./config";
 import { CLOSED_REASONS, POSTED_SOURCES } from "@/lib/store/schemas";
 
@@ -127,4 +127,18 @@ export const outreachPutSchema = z.object({
 export type OutreachPut = z.infer<typeof outreachPutSchema>;
 
 export const outreachEventSchema = z.object({ draftId: z.string().min(1).max(500), event: z.enum(OUTREACH_EVENTS) });
+/** A message the person wrote and sent themselves, logged by hand. */
+export const outreachSentSchema = z.object({
+  sent: z.object({
+    name: z.string().trim().min(1).max(200),
+    title: z.string().trim().max(300).nullish(),
+    linkedinUrl: z.url().max(2000).nullish(),
+    xUrl: z.url().max(2000).nullish(),
+    email: z.string().trim().max(320).nullish(),
+    relation: z.enum(OUTREACH_RELATIONS),
+    channel: z.enum(OUTREACH_CHANNELS),
+    text: z.string().trim().min(1).max(5000),
+    at: z.iso.datetime(),
+  }),
+});
 export const outreachUndoSchema = z.object({ logId: z.string().min(1).max(600) });

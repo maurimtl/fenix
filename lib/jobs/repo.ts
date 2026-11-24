@@ -11,7 +11,7 @@ import { CLOSED_REASON_LABEL, STAGE_LABEL } from "./format";
 import { defaultTemplateId } from "@/lib/templates/registry";
 import type { Overrides } from "@/lib/resume/schema";
 import type { JobInput, OutreachPut } from "./schema";
-import { addLogEvent, askStatus, notesSentThisMonth, searchesThisMonth, undoLogEvent } from "./outreach";
+import { addLogEvent, askStatus, notesSentThisMonth, recordSent, searchesThisMonth, undoLogEvent, type SentMessage } from "./outreach";
 import { profileSources, unbackedInDrafts } from "@/lib/store/claims";
 
 // Once a job reaches CV_READY or later, re-runs never move it back.
@@ -304,6 +304,22 @@ export async function changeOutreachLog(
       await commitProfile(profile, `warm route for ${job.data.company} - ${job.data.title}: ${what}`, [job.file]);
     }
     return { status: 200, body: "logged" in r ? { logged: r.logged } : { removed: r.removed } };
+  });
+}
+
+/** Logs a message the person sent themselves; a job with no warm route yet gets one with no check date. */
+export async function recordSentOutreach(profile: string, id: string, m: SentMessage, now: Date = new Date()) {
+  return withProfileLock(profile, async () => {
+    const job = await findJob(profile, id);
+    if (!job) return { status: 404, body: { error: "not found" } };
+    job.data.outreach ??= { searches: [], contacts: [], drafts: [], log: [] };
+    const r = recordSent(job.data.outreach, m);
+    if (r.logged) {
+      job.data.updatedAt = now.toISOString();
+      await writeJob(job);
+      await commitProfile(profile, `warm route for ${job.data.company} - ${job.data.title}: logged a sent message`, [job.file]);
+    }
+    return { status: 200, body: r };
   });
 }
 
