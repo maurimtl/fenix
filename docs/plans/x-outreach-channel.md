@@ -125,3 +125,5 @@ Open question resolved (changed after review): a hand-logged message goes in the
 - done: task 4: check:data ok, d8325c5
 - in-progress: task 5
 - done: task 5: Cloudflare DM logged (200, logged:true), notes trimmed; tab shows Not checked yet and the X message under Sent earlier. Replied/Undo not clicked on real data (verified on the scratch profile in task 3)
+- review: 5 findings fixed (http(s)-only links, short retry-safe ids, ask wait on checked jobs, empty record removed on undo), 061323a. The Cloudflare entry keeps its earlier id format; Replied/Undo use the stored ids, so it works unchanged.
+- final: 061323a, 5/5 tasks done
