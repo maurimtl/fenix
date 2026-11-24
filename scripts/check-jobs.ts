@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { classify, floorFor } from "../lib/jobs/classify";
-import { jobPatchSchema } from "../lib/jobs/schema";
+import { jobPatchSchema, outreachSentSchema } from "../lib/jobs/schema";
 import { formatComp, noReplyDays, stageDateLabel } from "../lib/jobs/format";
 import { stageEnteredAt } from "../lib/store/jobs";
 import { filterBoard, inWindow, parseBoardView, sortColumn, viewHref } from "../lib/jobs/board-view";
@@ -448,15 +448,21 @@ const extra: [string, () => void][] = [
     assert.equal(o.checkedAt, undefined);
     const m = { name: "Alex Miller", xUrl: "https://x.com/alexlmiller", relation: "hiring_team", channel: "x_message", text: "Your #2 and #4 sound like me. 15 minutes? 47%", at: "2026-11-24T22:30:00.000Z" } as const;
     const r = recordSent(o, m);
-    assert.deepEqual(r, { logged: true, draftId: "hand:x:/alexlmiller#x_message#2026-11-24T22:30:00.000Z" });
+    assert.deepEqual(r, { logged: true, draftId: "hand:x_message#2026-11-24T22:30:00.000Z" });
     assert.deepEqual(recordSent(o, m), { logged: false, draftId: r.draftId });
+    assert.equal(recordSent(o, { ...m, xUrl: null, at: "2026-11-24T22:30:00Z" }).logged, false);
     assert.deepEqual(o.contacts, []);
     assert.deepEqual([o.log[0].id, o.log[0].to, o.log[0].channel, o.log[0].text, o.log[0].url],
-      ["hand:x:/alexlmiller#x_message#2026-11-24T22:30:00.000Z@sent", "Alex Miller", "x_message", "Your #2 and #4 sound like me. 15 minutes? 47%", "https://x.com/alexlmiller"]);
+      ["hand:x_message#2026-11-24T22:30:00.000Z@sent", "Alex Miller", "x_message", "Your #2 and #4 sound like me. 15 minutes? 47%", "https://x.com/alexlmiller"]);
     assert.deepEqual(addLogEvent(o, r.draftId, "replied", "2026-11-25T10:00:00.000Z"), { ok: true, logged: true });
     assert.equal(recordSent(o, { ...m, at: "2026-11-30T10:00:00.000Z" }).logged, true);
     assert.equal(o.log.length, 3);
     assert.equal(isLongShot({ applicants: 500, fitScore: 10, outreach: o }), false);
+  }],
+  ["outreach: a hand-logged link must be http(s)", () => {
+    const sent = { name: "A", relation: "hiring_team", channel: "x_message", text: "hi", at: "2026-11-24T22:30:00.000Z" };
+    assert.equal(outreachSentSchema.safeParse({ sent: { ...sent, xUrl: "javascript:alert(1)" } }).success, false);
+    assert.equal(outreachSentSchema.safeParse({ sent: { ...sent, xUrl: "https://x.com/a" } }).success, true);
   }],
   ["outreach: long shot needs a finished check that found nobody, 100+ applicants and fit under 85", () => {
     const empty = outreachSchema.parse({ checkedAt: "2026-11-20" });

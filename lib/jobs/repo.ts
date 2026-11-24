@@ -297,6 +297,8 @@ export async function changeOutreachLog(
     const r = "undo" in change ? undoLogEvent(o, change.undo) : addLogEvent(o, change.draftId, change.event, now.toISOString());
     if (!r.ok) return { status: r.reason === "unknown_draft" ? 404 : 409, body: { error: r.reason } };
     const changed = "logged" in r ? r.logged : r.removed;
+    // A record made only to hold hand-logged messages goes when its last message is taken back.
+    if (!o.checkedAt && o.log.length === 0 && o.contacts.length === 0 && o.drafts.length === 0) job.data.outreach = null;
     if (changed) {
       job.data.updatedAt = now.toISOString();
       await writeJob(job);

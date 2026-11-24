@@ -132,8 +132,8 @@ export const outreachSentSchema = z.object({
   sent: z.object({
     name: z.string().trim().min(1).max(200),
     title: z.string().trim().max(300).nullish(),
-    linkedinUrl: z.url().max(2000).nullish(),
-    xUrl: z.url().max(2000).nullish(),
+    linkedinUrl: z.url({ protocol: /^https?$/ }).max(2000).nullish(),
+    xUrl: z.url({ protocol: /^https?$/ }).max(2000).nullish(),
     email: z.string().trim().max(320).nullish(),
     relation: z.enum(OUTREACH_RELATIONS),
     channel: z.enum(OUTREACH_CHANNELS),

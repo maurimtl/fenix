@@ -27,6 +27,7 @@ const CHANNEL: Record<OutreachRecord["drafts"][number]["channel"], string> = {
   email: "Email",
   x_message: "X message",
 };
+const httpLink = (url: string | null | undefined) => (url && /^https?:\/\//i.test(url) ? url : null);
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-CA");
 
 export function OutreachPanel({ jobId, view }: { jobId: string; view: View }) {
@@ -70,7 +71,7 @@ export function OutreachPanel({ jobId, view }: { jobId: string; view: View }) {
       </p>
       {(o.checkedAt || ask.askFirst || ask.sentAt) && (
         <p className="warm-plan">
-          {ask.askFirst || (!o.checkedAt && ask.sentAt)
+          {ask.askFirst || ask.sentAt
             ? ask.replied
               ? "They replied: apply when ready."
               : ask.sentAt
@@ -97,8 +98,8 @@ export function OutreachPanel({ jobId, view }: { jobId: string; view: View }) {
         <ul className="warm-contacts">
           {o.contacts.map((c) => (
             <li key={c.id}>
-              {c.linkedinUrl || c.xUrl ? (
-                <a href={(c.linkedinUrl || c.xUrl)!} target="_blank" rel="noreferrer">
+              {httpLink(c.linkedinUrl ?? c.xUrl) ? (
+                <a href={httpLink(c.linkedinUrl ?? c.xUrl)!} target="_blank" rel="noreferrer">
                   {c.name}
                 </a>
               ) : (
@@ -162,8 +163,8 @@ export function OutreachPanel({ jobId, view }: { jobId: string; view: View }) {
                 <div key={l.id}>
                   <dt>
                     {CHANNEL[l.channel]} to{" "}
-                    {l.url ? (
-                      <a href={l.url} target="_blank" rel="noreferrer">
+                    {httpLink(l.url) ? (
+                      <a href={httpLink(l.url)!} target="_blank" rel="noreferrer">
                         {l.to}
                       </a>
                     ) : (

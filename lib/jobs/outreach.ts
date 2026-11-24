@@ -69,10 +69,10 @@ export type SentMessage = {
 
 /**
  * Logs a message the person wrote and sent themselves. It goes in the log only: no contact, no draft, no number check.
- * Keyed by its send time, so a retry is a no-op and a second message to the same person is its own entry.
+ * Keyed by channel and send time, so a retry is a no-op even if it adds a link, and a second message is its own entry.
  */
 export function recordSent(o: OutreachRecord, m: SentMessage): { logged: boolean; draftId: string } {
-  const id = `hand:${draftId(contactId(m), m.channel)}#${m.at}`;
+  const id = `hand:${m.channel}#${new Date(m.at).toISOString()}`;
   if (o.log.some((l) => l.id === logId(id, "sent"))) return { logged: false, draftId: id };
   o.log.push({
     id: logId(id, "sent"),
