@@ -47,8 +47,8 @@ Referred candidates reach an interview about 40% of the time; cold applicants ab
 
    If LinkedIn ignores a URL parameter, set that filter by clicking in the results page, then record the address that worked in `docs/learnings/linkedin.md`.
 6. **Contacts:** at most 20 a job; keep the best few, not every 2nd-degree name. Each gets:
-   - `id`: `li:<the profile URL's path, lowercased, no trailing slash>`, else `mail:<lowercased address>`, else `name:<lowercased name>|<lowercased title>`. Store the profile URL exactly as LinkedIn gave it.
-   - `name`, `title`, `linkedinUrl` or `email`, `relation` (`first_degree`, `second_degree`, `past_colleague`, `hiring_team`, `email_history`), `via` (the mutual connection), `evidence` (where you saw them, e.g. "people search, 1st degree" or "Meet the hiring team on the posting").
+   - `id`: `li:<the profile URL's path, lowercased, no trailing slash>`, else `x:<the X profile's path, lowercased>`, else `mail:<lowercased address>`, else `name:<lowercased name>|<lowercased title>`. Store the profile URL exactly as LinkedIn gave it.
+   - `name`, `title`, `linkedinUrl`, `xUrl` or `email`, `relation` (`first_degree`, `second_degree`, `past_colleague`, `hiring_team`, `email_history`), `via` (the mutual connection), `evidence` (where you saw them, e.g. "people search, 1st degree" or "Meet the hiring team on the posting").
    - A 1st-degree person who used to work at the company (not found by `currentCompany`) is still `first_degree`; name the company in `title` and say so in `evidence`.
 7. **The plan follows from the contacts** (Fenix works it out; don't store it):
    - Someone the person knows (`first_degree` or `past_colleague`): **ask first.** Draft a short message asking the best one for a call: in or near product, then the most senior, then the most recent overlap. The person applies after they reply, or after 2 business days.
@@ -65,6 +65,12 @@ Referred candidates reach an interview about 40% of the time; cold applicants ab
    - 422 `unbacked`: reword those numbers out of the drafts and PUT again.
    - 400: fix what `detail` names (often a connection note over 200 characters or a draft naming a contact that isn't in `contacts`).
 10. **Check:** `pnpm check:data` (unsent drafts with an unbacked number block it).
+
+## A message the person wrote and sent
+
+When the person says they sent a message the skill didn't draft (an X DM, their own LinkedIn message or email), log it with
+`POST /api/p/<p>/jobs/<id>/outreach` and `{ "sent": { "name", "title"?, "linkedinUrl"?, "xUrl"?, "email"?, "relation", "channel": "x_message"|"linkedin_message"|"linkedin_connect"|"email", "text": "<exactly what went out>", "at": "<send time ISO>" } }`.
+It goes in the log only (no contact, no number check), works on a job with no warm route yet, and a retry with the same `at` adds nothing. The tab shows it under Sent earlier, where the person marks a reply. Claude still never sends.
 
 ## Report
 
