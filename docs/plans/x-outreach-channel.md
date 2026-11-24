@@ -116,3 +116,12 @@ Open question resolved (changed after review): a hand-logged message goes in the
 
 ## Status
 - in-progress: task 1
+- done: task 1: check:jobs 130/130, tsc 0, lint 0; the checkedAt guards from task 3 moved here so tsc passes, 3bab1a3
+- in-progress: task 2
+- done: task 2: scratch profile: sent 200 logged, repeat logged:false, no at 400, PUT unbacked 422, PUT clean keeps the X entry, 18c1b3f
+- in-progress: task 3
+- done: task 3: tsc 0, lint 0; Playwright on a scratch profile: Not checked yet, no Nobody found, X row linked, Replied then Undo, 4f80617
+- in-progress: task 4
+- done: task 4: check:data ok, d8325c5
+- in-progress: task 5
+- done: task 5: Cloudflare DM logged (200, logged:true), notes trimmed; tab shows Not checked yet and the X message under Sent earlier. Replied/Undo not clicked on real data (verified on the scratch profile in task 3)
