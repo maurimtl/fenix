@@ -16,6 +16,7 @@ const NEW = "new";
 const bannerFile = (profile: string) => profilePath(profile, "linkedin", "banner.yaml");
 export const backgroundPath = (profile: string, file: string) => profilePath(profile, "linkedin", "backgrounds", file);
 export const exportPath = (profile: string) => profilePath(profile, "linkedin", "banner.png");
+export const logoPath = (profile: string) => profilePath(profile, "linkedin", "logo.png");
 
 export async function readBanner(profile: string): Promise<BannerFile> {
   const text = await readText(bannerFile(profile));
@@ -71,6 +72,11 @@ export async function addBackground(profile: string, png: Uint8Array, meta: Pick
 export async function readBackground(profile: string, file: string): Promise<Buffer | null> {
   if (!/^[0-9a-z-]+\.png$/.test(file)) return null;
   return fs.readFile(backgroundPath(profile, file)).catch(() => null);
+}
+
+/** An optional logo the person drops in as linkedin/logo.png (transparent background); drawn above the text. */
+export async function readLogo(profile: string): Promise<Buffer | null> {
+  return fs.readFile(logoPath(profile)).catch(() => null);
 }
 
 /** The exported PNG is regenerable, so it is written but not committed (data/.gitignore lists it). */

@@ -11,10 +11,10 @@ import type { BannerRecord } from "@/lib/store/schemas";
 const SAVE_DELAY_MS = 600;
 const MAX_THUMBS = 24;
 
-type Props = { initial: BannerRecord; initialVersion: string; hasKey: boolean; price: string };
+type Props = { initial: BannerRecord; initialVersion: string; hasKey: boolean; hasLogo: boolean; price: string };
 type Status = { kind: "idle" | "saving" | "saved" | "error" | "conflict"; message?: string };
 
-export function BannerEditor({ initial, initialVersion, hasKey, price, prompt }: Props & { prompt: string }) {
+export function BannerEditor({ initial, initialVersion, hasKey, hasLogo, price, prompt }: Props & { prompt: string }) {
   const profile = useProfile();
   const [banner, setBanner] = useState(initial);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -37,9 +37,13 @@ export function BannerEditor({ initial, initialVersion, hasKey, price, prompt }:
 
   const bgUrl = (file: string) => apiPath(profile, `/banner/backgrounds/${encodeURIComponent(file)}`);
   const html = useMemo(
-    () => bannerHtml(banner, { fontSrc: "/fonts/OpenSans.ttf", backgroundSrc: banner.background ? bgUrl(banner.background) : null }),
+    () => bannerHtml(banner, {
+        fontSrc: "/fonts/OpenSans.ttf",
+        backgroundSrc: banner.background ? bgUrl(banner.background) : null,
+        logoSrc: hasLogo ? apiPath(profile, "/banner/logo") : null,
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [banner.valueLine, banner.roleLine, banner.textScale, banner.textCenterY, banner.cropY, banner.background, profile],
+    [banner.valueLine, banner.roleLine, banner.textScale, banner.textCenterY, banner.cropY, banner.background, hasLogo, profile],
   );
 
   const patchBody = useCallback((commit: boolean) => {

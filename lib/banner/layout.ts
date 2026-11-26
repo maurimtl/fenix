@@ -11,6 +11,8 @@ const VALUE_LINE_HEIGHT = 1.24;
 const ROLE_GAP_PX = 12;
 const RIGHT_MARGIN_PX = 48;
 const ROLE_COLOR = "#D6DEEA";
+const LOGO_PX = 64;
+const LOGO_GAP_PX = 22;
 export const PLAIN_BACKGROUND = "linear-gradient(90deg, #0F1E3D 0%, #1B2B45 100%)";
 
 // Where LinkedIn's round profile photo sits over the banner, measured from 2026-11-09 screenshots of a real profile.
@@ -19,7 +21,7 @@ export const PHOTO = {
   phone: { diameter: 1.03, left: 0.04, top: 0.52 },
 } as const;
 
-export type BannerAssets = { fontSrc: string; backgroundSrc: string | null };
+export type BannerAssets = { fontSrc: string; backgroundSrc: string | null; logoSrc?: string | null };
 export type BannerLayout = Pick<BannerRecord, "valueLine" | "roleLine" | "textScale" | "textCenterY" | "cropY">;
 
 export function escapeHtml(s: string): string {
@@ -35,6 +37,7 @@ export function bannerHtml(b: BannerLayout, assets: BannerAssets): string {
     ? `${cssUrl(assets.backgroundSrc)} center ${Math.round(b.cropY * 1000) / 10}% / cover no-repeat, #0F1E3D`
     : PLAIN_BACKGROUND;
   const value = b.valueLine.trim() ? `<div class="value">${escapeHtml(b.valueLine.replace(/\r/g, ""))}</div>` : "";
+  const logo = assets.logoSrc ? `<img class="logo" src="${escapeHtml(assets.logoSrc)}" alt="">` : "";
   const role = b.roleLine.trim() ? `<div class="role">${escapeHtml(b.roleLine)}</div>` : "";
   return `<!doctype html>
 <html><head><meta charset="utf-8">
@@ -47,6 +50,8 @@ body { background: ${background}; font-family: "Banner Sans", sans-serif; color:
 .value { font-weight: 700; font-size: ${px(VALUE_PX * s)}; line-height: ${VALUE_LINE_HEIGHT}; white-space: pre; }
 .role { font-weight: 400; font-size: ${px(ROLE_PX * s)}; line-height: 1.3; color: ${ROLE_COLOR}; white-space: pre; }
 .value + .role { margin-top: ${px(ROLE_GAP_PX * s)}; }
+.logo { display: block; margin-left: auto; height: ${px(LOGO_PX * s)}; width: auto; }
+.logo + div { margin-top: ${px(LOGO_GAP_PX * s)}; }
 </style></head>
-<body><div class="text">${value}${role}</div></body></html>`;
+<body><div class="text">${logo}${value}${role}</div></body></html>`;
 }
