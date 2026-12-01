@@ -38,15 +38,18 @@ numbers:             # the brief's numbers to use, as phrased there
 
 ## Brief ("brief me for my <company> round <n>")
 
-1. **Pick the person** `<p>` and the job: find it in `data/<p>/jobs/` by company. Read its `notes`, the posting, and every earlier round for that job in `data/<p>/interviews/` (what they were already told). Read `interview-answers.md`, `career.yaml`, `stories/`, `memory/MEMORY.md` with `cv-rules.md`, and `docs/cv-tailoring.md`.
+1. **Pick the person** `<p>` and the job: find it in `data/<p>/jobs/` by company. Read its `notes`, the posting, and every earlier round for that job in `data/<p>/interviews/` (what they were already told, and the problems they named). Read `interview-answers.md`, `career.yaml`, `stories/`, `memory/MEMORY.md` with `cv-rules.md`, and `docs/cv-tailoring.md`.
 2. **Research** the company and each interviewer with WebSearch, Exa and Tavily (not keyword search alone): what they sell, size and funding, recent news, the interviewers' backgrounds, and anything a candidate should know before accepting (legal or regulator matters, layoffs, reviews). Link every source. Say what you couldn't confirm.
 3. **Write `## Brief`** in this order, plain and short:
    - read this first (only if something serious turned up);
+   - under pressure, remember: a short box of the person's recurring slips, from the **Rework** items in `interview-answers.md` (and any memory that lists them), each with the line to say instead;
    - the company, and the people in this round;
    - what you told them before (from earlier rounds' reviews): stay consistent;
+   - your 30-second intro for this job: years and specialty, the latest role told as ownership ("I led X from A to B to reach C", not "my role was X, where I did Y"), one result that matches this job, and a specific reason for wanting it (their mission or product tied to the person's experience); in the person's voice, numbers from the record;
+   - what the job asks for, mapped to stories: the 3–5 main requirements from the posting, each with the story in `stories/` that answers it;
    - numbers to use, each from the record or a story (also listed in `numbers:`);
-   - likely questions, with the angle from `interview-answers.md`;
-   - questions to ask them;
+   - likely questions, with the angle from `interview-answers.md`, each ending on a line that ties the answer back to the job;
+   - questions to ask them, fitted to each interviewer: an executive gets strategy questions (business model, competitors, recent news); a hiring manager gets the details of the work and the team's current problems, with the story to tell once they name one; a recruiter gets culture, next steps and what the hiring manager needs most;
    - the company's stated interview rules (for example "no AI tools during interviews").
 4. Set `status: brief`. Run `pnpm check:data`, then `pnpm data:commit <p> "interview brief <company> r<n>"`. Show `http://localhost:3007/p/<p>/interviews/<slug>`.
 
@@ -58,8 +61,8 @@ numbers:             # the brief's numbers to use, as phrased there
    - otherwise ask the person to paste it or give a file path (`.txt`, `.vtt`, `.srt`, `.docx` via `pandoc`). Fenix doesn't record or transcribe audio.
    Save it as `<slug>.transcript.txt` and set `transcript:` in the front matter. If the round file doesn't exist yet, create it with the front matter above.
 2. **Write `## Review`:**
-   - **What they said:** the role, team, pay and terms, process and next steps.
-   - **Your answers:** each question, a short summary of the answer, **keep** or **rework**, and how to say it next time in the person's own voice.
+   - **What they said:** the role, team, pay and terms, process and next steps, and the problems or goals they named (the next round's brief uses these).
+   - **Your answers:** each question, a short summary of the answer, **keep** or **rework**, and how to say it next time in the person's own voice. Mark an answer **rework** if it didn't tie back to the job or sounded recited rather than told.
    - **Numbers you said:** each one checked against the record and stories: matches, or differs (give the recorded figure to use instead).
    - **Follow-ups:** what was promised, and anything to raise next round.
    Set `status: reviewed`.
