@@ -97,7 +97,7 @@ Unlike 2026-11-13, a card parser stored in `sessionStorage` survived every navig
 
 - `https://www.linkedin.com/search/results/people/?network=%5B%22F%22%2C%22S%22%5D&currentCompany=%5B%22<id>%22%5D` works: 1st and 2nd degree only, filter kept in the address. Each card shows degree, headline, mutual connections and a Connect, Follow or Message button (never click). Without `network`, 3rd+ people appear too.
 - `keywords=` with `currentCompany` works and finds title matches (a 1st-degree Head of Product turned up that way when the plain search showed only marketing and growth people). `pastCompany=%5B"<id>","<id>"%5D` is honored; it returned "No results found" for PointClickCare.
-- The company id is not in the company page's links. On `/company/<slug>/`, read it from the page source: the id in `organizationDashCompaniesByUniversalName ... urn:li:fsd_company:<id>` (the first `fsd_company` id is the page's own; later ones are other pages). Ids: SimplePractice 2686631, PointClickCare 50625, OpenAI 11130470, Constant Contact 13156, Fellow.ai (`/company/fellow-ai/`) 11062575 (not confirmed: the past-company search on it gave no overlap). Tailscale 35653234, Top Hat (`/company/top-hat-hq/`, not `/top-hat/`) 925855, 1Password 18648301, Consilio (`/company/consilio-llc/`; `/consilio/` is another company, 241404) 5505. Dutch Vet (`/company/dutchpet/`) 74357540. Take the slug from the posting's company link, not a guess.
+- The company id is not in the company page's links. On `/company/<slug>/`, read it from the page source: the id in `organizationDashCompaniesByUniversalName ... urn:li:fsd_company:<id>` (the first `fsd_company` id is the page's own; later ones are other pages). Ids: SimplePractice 2686631, PointClickCare 50625, OpenAI 11130470, Constant Contact 13156, Fellow.ai (`/company/fellow-ai/`) 11062575 (not confirmed: the past-company search on it gave no overlap). Tailscale 35653234, Top Hat (`/company/top-hat-hq/`, not `/top-hat/`) 925855, 1Password 18648301, Consilio (`/company/consilio-llc/`; `/consilio/` is another company, 241404) 5505. Dutch Vet (`/company/dutchpet/`) 74357540. Pomerleau (`/company/pomerleau-inc./`) 570096. Lightning Labs, the bitcoin one (`/company/lightning-labs-inc/`; `/lightning-labs/` is a small consultancy) 18291957. Centro (Ortnec) (`/company/centro-team/`) 7198824. KYBER1 (`/company/kyber1/`) 112961964. Take the slug from the posting's company link, not a guess.
 - A job posting (`/jobs/view/<id>/`) carries no "Meet the hiring team" block when the hirer didn't add one (none on SimplePractice or PointClickCare), and no "connections work here" line; that line appears only on the job cards in the "more jobs" list. A closed posting reads "No longer accepting applications".
 - Premium: a "Premium" label sits above his name in the left profile card on the feed.
 - A former employee (Smita, ex-SimplePractice CMO) is not in a `currentCompany` search; she showed up only as the mutual connection on the 2nd-degree cards.
@@ -113,3 +113,23 @@ With no page cap, the past-24-hours pass for "product growth" OR … OR "AI prod
 ## `eval(sessionStorage.x)` refused after a full navigation (2026-11-21)
 
 Unlike 2026-11-20, `eval` of a stored script on `/search/results/content/` after a fresh navigation failed with LinkedIn's CSP ("'unsafe-eval' is not an allowed source"). Paste the script per page. Storing card rows in `sessionStorage` across job-search pages still worked, and dumping them into a `<pre>` for `get_page_text` avoided the 1,000-character tool-output cut.
+
+## `localStorage` wiped; `window.name` kept state and `(0,eval)` ran (2026-11-23)
+
+Keys written to `localStorage` were gone on the next call (LinkedIn clears unknown keys). A JSON blob in `window.name` survived every navigation within linkedin.com (it is cleared on the jump to x.com), and `await (0,eval)(JSON.parse(window.name).F)(…)` ran stored card, posting and similar-jobs scripts on job-search, job-view and posts-search pages without a CSP refusal. Known job ids went into the blob once, so each results page returned only unseen cards.
+
+## Posts search loads about 30 posts when `main` is scrolled (2026-11-23)
+
+`window.scrollTo` loaded no more than 6 to 9 posts. Setting `document.querySelector('main').scrollTop = scrollHeight` and clicking the "Show more results" button between waits loaded 22 to 42 posts a query.
+
+## Posts search still 3 posts a query, past week too (2026-11-23, second run)
+
+All five hiring queries showed 3 posts, with `past-24h` and with `past-week`, even after scrolling `main` and clicking "Show more results" eight times. 18 posts judged, none a fitting role. Same-day repeat runs find almost nothing new: of 1,161 search cards, 282 passed the title filter, and nearly every strong one was a repost of a role already stored under another id (Mercury, ClickHouse, Spellbook, Affirm, Aha!, Xe, Epic Games). Check the company in `data/<p>/jobs/` before opening a posting.
+
+## Hunt 2026-11-24: window.name lost on an lnkd.in hop; past-24h pages stay full
+
+Following an `lnkd.in` link (even one that lands back on a LinkedIn job) clears `window.name`, so the stored card and posting scripts are gone; re-store them after any off-site hop. The broad past-24-hours queries kept returning full 25-card pages to `start=225` (query 2 and 4 hit the 10-page cap), almost all loose matches; of 864 cards, the title filter kept about 200 and only one posting a day later was both new and a plausible fit. The "Director of Growth, Haystack" posting came back a third time under a new id (4494097839).
+
+## Hunt 2026-11-28: localStorage kept, eval allowed everywhere; reposts under new ids
+
+`localStorage` survived every navigation within linkedin.com this run (unlike 2026-11-23), and `await eval(localStorage.x)` ran stored card, posting and similar-jobs scripts on job-search, job-view and posts-search pages. 1,269 cards over 83 result pages; the title filter kept 504. Posts search again gave 3 posts a query (`past-24h` and `past-week`, with or without the date sort). Xe's Head of Consumer NAM and Legend's VP Product came back under new LinkedIn ids weeks after he closed the first copies; an id check alone let them through. Check company + title in `data/<p>/jobs/` before saving any LinkedIn job, not only before opening it.

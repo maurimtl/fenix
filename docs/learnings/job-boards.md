@@ -135,3 +135,33 @@ On Runway's Ashby form (2026-11-15) the Location autocomplete answered "No resul
 ## A product role without "product" in its title slips past the scan (2026-11-21)
 
 1Password's Ashby board lists "Director of Agent Access" (posted 2026-11-13, remote US or Canada); its description calls the role "Director of Product, AI Growth", which he had already applied to. The scan keeps titles with product or growth words, so a renamed role like this is missed; Lenny's Jobs surfaced it.
+
+## Notes from 2026-11-23 (second run)
+
+- `11x` in `watchlist-ai.txt` printed `NOT FOUND` on Ashby; its board has moved or closed.
+- 1Password renamed "Director of Product, AI Growth" to "Director of Agent Access" on Ashby (same posting text). The scanner's title filter drops the new name because it has no "product" or "growth" in it.
+- Clera's Ashby board (`clera`) is a recruiting marketplace posting for unnamed clients (306 roles), not a company board; don't save from it.
+- On X, the account check `[data-testid=SideNav_AccountSwitcher_Button]` returned nothing; `a[data-testid=AppTabBar_Profile_Link]` gave the handle (`/maurimtl`).
+
+## Dayforce application forms (TouchTunes / Octave Group, 2026-11-24)
+
+- TouchTunes hires through Dayforce: `jobs.dayforcehcm.com/en-US/octavegroup/CANDIDATEPORTAL/jobs/<id>`. Each role is listed twice (a Montreal French/English listing and a US one) under the same Req number; apply to the listing for the person's location. Dayforce dates can be weeks older than LinkedIn's "Reposted" age.
+- "Apply without an Account" works; no sign-in needed. Steps: Candidate Info → Questionnaire → Submit (the acknowledgement checkbox and an invisible reCAPTCHA sit on the Submit step).
+- Uploading the CV to the "Resume Upload" field also runs Import Resume, which clears the personal fields already typed (only email, name and mobile survive). Upload the CV first, then fill the fields, or re-check them after the upload.
+- Country, province, contact-method and source fields are search comboboxes: click, type, pick the option; `form_input` doesn't set them.
+
+## Workday: Volaris / Gallery Systems (2026-11-24)
+
+- `wd3.myworkdaysite.com/recruiting/volarisgroup/<brand>/…` needs an account; the person creates it, then "Apply Manually" walks 6 steps: My Information, My Experience, Application Questions, Voluntary Disclosures, Self Identify, Review.
+- Workday text inputs take focus via JS (`[data-automation-id="formField-<name>"] input`.focus()) and then `computer type`; dropdowns are buttons that open `[role=option]` lists, clicked by text.
+- "How Did You Hear About Us?" has no LinkedIn option; "Other Website" fits. Volaris asks "Have you ever worked for a CSI company" (Constellation Software) and a travel band.
+- The terms-and-conditions checkbox sits on the Voluntary Disclosures step, so the person must tick it before Save and Continue.
+
+## Hunt 2026-11-28: boards
+
+- hiring.cafe redirects to `hiringcafe.com/classic?searchState=…`; the location line read "Canada" without changes. Cards are `div`s containing "Job Posting" and "View all".
+- Lenny's Jobs (Canada, levels 5–7): 24 jobs, 12 of them "Members Only" (hidden without sign-in).
+- startup.jobs: the `q=head+of+product` search returned the same VP list as `q=vp+product`; the page took his location as Sainte-Agathe-des-Monts.
+- X Latest search for hiring phrases returns posts months old and mostly aggregator bots (VPO_GLOBAL, crypto_vazima, PMjobsUSA); 161 read, nothing new.
+- 1Password renamed "Director of Product, AI Growth" to "Director of Agent Access" on Ashby (same posting text); `boards.py` drops it because the title has no product word.
+- The hunt `seen` route refused one 154-key batch with a 400 and then took the same keys in batches of 20; cause not found.

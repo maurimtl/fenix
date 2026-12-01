@@ -76,5 +76,5 @@ attio:ashby
 dust:ashby
 typeface:greenhouse
 tavus:ashby
-11x:ashby
+# 11x:ashby  moved to Gem (jobs.gem.com/11x-ai, 2026-11-26), which the scanner can't read; no product roles then
 tailscale:greenhouse
