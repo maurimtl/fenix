@@ -14,3 +14,6 @@ build/
 
 # Personal data: its own git repo (private remote); never part of the app repo.
 /data/
+
+# Codex MCP config: holds API keys.
+.codex/config.toml

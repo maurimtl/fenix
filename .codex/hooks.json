@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "_root=\"$(git rev-parse --show-toplevel 2>/dev/null || echo .)\"; export CLAUDE_PROJECT_DIR=\"$_root\"; \"$_root/.codex/hooks/session-start.sh\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "_root=\"$(git rev-parse --show-toplevel 2>/dev/null || echo .)\"; export CLAUDE_PROJECT_DIR=\"$_root\"; \"$_root/.codex/hooks/check-data-on-stop.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}
