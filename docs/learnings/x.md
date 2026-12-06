@@ -9,3 +9,5 @@ Each post is an `article[data-testid="tweet"]`; its `time` element has the date 
 Marc Baselga (@MarcBaselga, who runs the Supra community of product leaders) posts a curated list of open product-leadership roles every two weeks; his posts come up in these searches and are worth opening.
 
 X's terms restrict automated reading. The hunt runs at most four searches a run in the person's own session, reads only, and stops on any restriction notice.
+
+- 2026-12-06: the Latest tab (`f=live`) for the hiring-phrase searches returned tweets from Jul–Nov, nothing from the past days, on both the title and the AI-PM query. Treat an X pass with no recent tweets as "nothing new", not as a failure.

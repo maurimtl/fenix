@@ -133,3 +133,7 @@ Following an `lnkd.in` link (even one that lands back on a LinkedIn job) clears 
 ## Hunt 2026-11-28: localStorage kept, eval allowed everywhere; reposts under new ids
 
 `localStorage` survived every navigation within linkedin.com this run (unlike 2026-11-23), and `await eval(localStorage.x)` ran stored card, posting and similar-jobs scripts on job-search, job-view and posts-search pages. 1,269 cards over 83 result pages; the title filter kept 504. Posts search again gave 3 posts a query (`past-24h` and `past-week`, with or without the date sort). Xe's Head of Consumer NAM and Legend's VP Product came back under new LinkedIn ids weeks after he closed the first copies; an id check alone let them through. Check company + title in `data/<p>/jobs/` before saving any LinkedIn job, not only before opening it.
+
+- 2026-12-06: some postings end with a "… more" button after the last line. Clicking it added nothing (First Person Labs, Thomson Reuters); the posting above it is already whole, so drop the "… more" line when saving.
+- 2026-12-06: "limited to persons with indefinite right to work in the United States" (S&P Global) excludes TN holders, since TN is temporary. Treat it like a citizenship or green-card requirement: `us_only`.
+- 2026-12-06: `javascript_tool` cuts output at about 1,000 characters. To read many cards at once, store them in `localStorage` across searches, then write them into a `<pre>` in `main` and read it with `get_page_text`.
