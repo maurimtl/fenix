@@ -11,3 +11,4 @@ Marc Baselga (@MarcBaselga, who runs the Supra community of product leaders) pos
 X's terms restrict automated reading. The hunt runs at most four searches a run in the person's own session, reads only, and stops on any restriction notice.
 
 - 2026-12-06: the Latest tab (`f=live`) for the hiring-phrase searches returned tweets from Jul–Nov, nothing from the past days, on both the title and the AI-PM query. Treat an X pass with no recent tweets as "nothing new", not as a failure.
+- 2026-12-07: adding `since:YYYY-MM-DD` to the query fixes the stale Latest tab: `hiring ("head of product" OR "VP product") since:2026-12-01 -filter:replies&f=live` returned Dec 1–6 tweets, where the same search without it returned only October. Job-board bots (Jobspresso, Big Remote Job) repost real roles there; Help Scout's Head of Product came from one. Strip addresses from `javascript_tool` output (it refuses text with query strings).
