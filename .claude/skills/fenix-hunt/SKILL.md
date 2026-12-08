@@ -246,7 +246,7 @@ A value written on one line is drawn as a paragraph, which is how jobs saved bef
 ## Closed postings (full hunt, last)
 
 1. **Company boards (no browser):** `pnpm check:closed <p> --write`. It asks Ashby, Greenhouse and Lever whether each job in Found, Shortlisted and CV ready is still posted (at most 60 requests) and flags the closed ones. Stages never change; the person decides.
-2. **LinkedIn jobs (browser, at most 15 per run, counted separately from the opened-postings bound):** open each LinkedIn job in those stages, oldest `lastSeenAt` first, and look for LinkedIn's notice that the job no longer accepts applications. **The exact wording isn't confirmed yet:** the first time you see a closed LinkedIn posting, quote the notice in the end-of-run report and add it here, and record nothing until then. Once the wording is here, a match is `PATCH /api/p/<p>/jobs/<id>` with `{"postingClosedAt":"<now ISO>","postingClosedEvidence":"LinkedIn: <the notice, quoted>"}`.
+2. **LinkedIn jobs (browser, at most 15 per run, counted separately from the opened-postings bound):** open each LinkedIn job in those stages, oldest `lastSeenAt` first, and look for LinkedIn's notice "No longer accepting applications" (confirmed 2026-12-08; test with `innerText.includes(...)`, since "Apply" appears elsewhere on the page). A match is `PATCH /api/p/<p>/jobs/<id>` with `{"postingClosedAt":"<now ISO>","postingClosedEvidence":"LinkedIn: <the notice, quoted>"}`.
 
 ## CV drafting (strong matches only)
 

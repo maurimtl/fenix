@@ -170,3 +170,16 @@ On Runway's Ashby form (2026-11-15) the Location autocomplete answered "No resul
 - 2026-12-06: hiring.cafe now redirects to `hiringcafe.com/classic`. Location is in the top bar's picker (type "United States", pick it, Apply); sort with the "Sort by" menu ("Most recent"). A card's company name and posting link come from the card's `/job/<slug>` page, which links only to the company's site; find the posting on the company's own board (Pindrop's Greenhouse slug is `pindropsecurity`).
 - 2026-12-06: Remote Rocketship's US pages (`/jobs/director-of-product/?sort=DateAdded`, `/jobs/head-of-product/?sort=DateAdded`) load with a Worldwide location; `get_page_text` returns nothing until the text is copied into a `<pre>` in `main`.
 - 2026-12-07: TrueUp's weekly alert email ("<n> new jobs for you this week", from hello@trueup.io, Mondays) lists 8 roles, each linking straight to the company's posting (Greenhouse, Workday, Microsoft careers), with TrueUp's age ("5 days ago"). Those ages are the listing's, not the board's: Roblox's Ads Performance role showed "Today" but its Greenhouse board dates it January 2026, Moloco's Consumer role December 2025. Check the board date. `trueup.io/myjobs` (the full list) sends Chrome to a sign-in page; skip it. Lenny's Jobs runs on TrueUp, so the two overlap.
+
+- **"Remote" with one US state can mean current residents only** (2026-12-07). Faro Health listed "Remote · California, United States"; its Workable form asked "Do you currently reside in California? (Position open to current California residents only)". When a remote posting names a single state, read the application form for a residency question before drafting a CV; relocation under a TN doesn't pass it.
+
+## OpenAI caps applications (2026-12-08)
+OpenAI's Ashby board refuses a 6th application within 180 days ("Candidates may not apply more than 5 times in any 180 day span"), and only says so at Submit. Count a person's OpenAI applications in the last 180 days before drafting a CV or filling the form, and spend the five on the roles they'd pick first.
+
+## Hunt 2026-12-08: Cursor and xAI boards gone; xAI roles are on SpaceX's Greenhouse
+
+- `cursor` (Ashby) and `xai` (Greenhouse) both answer 404 (also tried `anysphere`). xAI/SpaceXSI roles (Grok Bot, Grok Build, X, AI Deployment) are now on SpaceX's Greenhouse board `spacex` (3,379 jobs; `boards.py spacex:greenhouse` reads it in one pass). cursor.com/careers renders in JavaScript and shows no board link in its HTML; where Cursor posts now is not confirmed.
+- SpaceX postings, xAI's included, carry an ITAR clause (US citizen, green card, refugee or asylee): a TN holder doesn't qualify, so they are `us_only`.
+- `abnormalsecurity` (Greenhouse) answers 404 too; `abnormal` as well. `openevidence` and `Jasper%20AI` read 0 roles.
+- 2026-12-08: hiring.cafe accepts the sort in the address: `searchState={"searchQuery":"head of product","sortBy":"date"}` (on `hiringcafe.com/classic`). It opened on Canada this time. A card's `/job/<slug>` page shows the posting summary and requirements without signing in.
+- 2026-12-08: KEV Group's Greenhouse board (`kevgroup`) is read, but `boards.py` drops "Vice President, Payments" because the title has no product word.
