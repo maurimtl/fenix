@@ -32,7 +32,7 @@ On Codility's HiBob form (2026-11-11), clicking a text field let another extensi
 
 ## Greenhouse: the API question list can miss sections
 
-The `?questions=true` API doesn't list Greenhouse's Employment and Education sections; Motive's form (2026-11-11) required both. HEC Montréal is not in Greenhouse's school list, so use Concordia University (Bachelor's Degree, 2004). Set the phone country before the phone number, or the number is dropped.
+The `?questions=true` API doesn't list Greenhouse's Employment and Education sections; Motive's form (2026-11-11) required both. HEC Montréal is not in Greenhouse's school list, so use Concordia University (Bachelor's Degree, 2004). Set the phone country before the phone number, or the number is dropped. On the new job-boards.greenhouse.io forms the phone **Country** is its own required dropdown left of Phone, and résumé autofill does not set it: pick Canada (+1) there, then read it back (StubHub, 2026-12-08, was left blank). The same autofill fills first name, last name and email, so typing into them doubles the text; read the fields before typing.
 
 ## Supabase caps applications
 

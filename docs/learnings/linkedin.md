@@ -146,3 +146,4 @@ Following an `lnkd.in` link (even one that lands back on a LinkedIn job) clears 
 - The "More jobs" block repeats across source postings: Instrumentl and First Person Labs returned the same 12 cards. Pick sources with different titles.
 - Closed check: a closed posting reads "No longer accepting applications" (3 of 15 checked). Test with `innerText.includes(...)`: a regex alternation with "Apply" can match nav text first.
 - `javascript_tool` output stops at about 1,000 characters; for posts searches, write the filtered list into a `<pre>` and read it with `get_page_text`.
+- 2026-12-08: free account hit the 'find people with no limits' block on the first PayPal people search (id 1482, 14 searches that month). Own-connections page: filter by Companies (typeahead, multi-select, Show results) works as a page read for current-company 1st-degree check; the search box is name-only.
