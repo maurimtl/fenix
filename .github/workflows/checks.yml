@@ -42,6 +42,8 @@ jobs:
       - run: pnpm check:start
       - run: pnpm check:liveness
       - run: pnpm check:banner
+      - run: pnpm check:hunt
+      - run: pnpm check:public
 
       - name: start Fenix
         run: |

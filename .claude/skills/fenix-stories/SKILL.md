@@ -35,4 +35,4 @@ A story is the context behind a result: the situation, what the person did, what
    ```
    Quote `period` (a bare year is read as a number). A number the person isn't sure of stays out of `numbers`; say so in the text instead.
 5. **Link** a bullet to the story when one matches: set `story: <slug>` on that bullet with the career record editor or `pnpm fenix import-career` (never by hand).
-6. **Check:** `pnpm check:data`, then show it at `http://localhost:3007/p/<p>/stories/<slug>`.
+6. **Check:** `pnpm check:data`, then `pnpm data:commit <p> "story <slug>"`, then show it at `http://localhost:3007/p/<p>/stories/<slug>`.

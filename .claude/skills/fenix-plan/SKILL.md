@@ -37,7 +37,7 @@ Read `## Spec`. Re-read **Success criteria** — the plan drives to those, nothi
 
 ### Step 2 — Map file structure
 
-List every file created or modified and its **single responsibility**. This is where decomposition gets locked in. Prefer smaller focused files with clear interfaces. Fenix conventions: server-only DB/AI code under `lib/<domain>/`; data schemas in `lib/store/schemas.ts` (files under `data/<person>/`, no migrations); API routes under `app/api/`; components under `components/` or colocated; project skills under `.claude/skills/`.
+List every file created or modified and its **single responsibility**. This is where decomposition gets locked in. Prefer smaller focused files with clear interfaces. Fenix conventions: server-only store/AI code under `lib/<domain>/`; data schemas in `lib/store/schemas.ts` (files under `data/<person>/`, no migrations); API routes under `app/api/`; components under `components/` or colocated; project skills under `.claude/skills/`.
 
 ### Step 3 — Research implementation specifics (as needed)
 
@@ -64,7 +64,7 @@ Break a task further if it touches more than ~3 files, has more than one verific
 For each task, answer the ones that apply in the task text; where the answer is behavior, make it an assertion in that task's verification:
 
 - **Reuse:** which existing helper does each new function duplicate? Name it, or write "none — grepped `<term>`".
-- **Writes:** for each new DB write, what happens on a retry, a double submit, and a concurrent caller (e.g. an open editor tab saving over a scripted edit)?
+- **Writes:** for each new store write (`lib/store`), what happens on a retry, a double submit, and a concurrent caller (e.g. an open editor tab saving over a scripted edit)?
 - **Surfaces:** which surfaces run this path — UI pages, `app/api/` routes, `scripts/`, project skills — and does each one get the change?
 - **Edges:** empty, zero, malformed, and non-ASCII input?
 - **Bounds:** what caps every new loop, fetch, list, and page crawl?
@@ -73,7 +73,7 @@ For each task, answer the ones that apply in the task text; where the answer is 
 ### Step 5 — Name the verification for each task
 
 - Data schema change → `pnpm check:store` passes, and a script on a copy (`FENIX_DATA_DIR=.scratch/data-copy`) shows the new shape
-- TS/lib change → `pnpm tsc --noEmit` clean (or `pnpm build`)
+- TS/lib change → `pnpm exec tsc --noEmit` clean (or `pnpm build`)
 - Resolve/tailor logic → `pnpm check:resolve` / `pnpm check:tailor`
 - API route → curl the route against the running dev server, assert the response shape
 - UI/PDF behavior → state explicitly: "manual: open `/cv/<id>`, expect X" or "download PDF, expect 2-page layout matching template". Type checks verify code, not features.
@@ -105,7 +105,7 @@ When it runs, spawn fresh-context `general-purpose` agents (they did NOT write t
 - **Premise agent** — handed the **Premises** list; greps every entry and reports HOLDS / FALSE / UNVERIFIED, plus any load-bearing premise the list missed. Also checks cross-boundary reach (app code importing from `scripts/`).
 
 The tells:
-- **Reconstruction smell** — a task re-derives data the producing code already had (reading back from DB/logs what a variable upstream held). Capture at the source instead.
+- **Reconstruction smell** — a task re-derives data the producing code already had (reading back from data files/logs what a variable upstream held). Capture at the source instead.
 - **Bolt-on vs best-practice** — is each mechanism the current standard, or a workaround for a local quirk? Name the standard; confirm the plan is it.
 - **Unverified load-bearing assumption** — FALSE = PATCHWORK; UNVERIFIED is reported, never silently dropped.
 - **Mismatched profiles** — one mechanism shoved onto sub-problems with different cost/shape (free deterministic check vs paid LLM judgment). Split by profile.

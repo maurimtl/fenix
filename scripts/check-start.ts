@@ -79,6 +79,10 @@ try {
 }
 check("data repo HEAD unchanged", head() === before);
 
+const devPort = /-p (\d+)/.exec(JSON.parse(await fs.readFile("package.json", "utf8")).scripts.dev)?.[1];
+const appUrlPort = /localhost:(\d+)/.exec(await fs.readFile("lib/app-url.ts", "utf8"))?.[1];
+check("APP_URL default port matches pnpm dev's -p port", !!devPort && devPort === appUrlPort, `${appUrlPort} vs ${devPort}`);
+
 for (const [name, ok, detail] of results) console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail && !ok ? ` (${detail})` : ""}`);
 const failed = results.filter((r) => !r[1]).length;
 console.log(`${results.length - failed}/${results.length} passed`);

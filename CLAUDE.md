@@ -24,13 +24,13 @@ Localhost-only, no auth. Start with `README.md`; the design is in `docs/architec
 - **Career record** (`career.yaml`, `profile.yaml`) = the fixed truth: profile, positions with bullets, education, skills, courses. Edited rarely.
 - **CV version** (`cvs/*.yaml`) = one tailored CV: overrides the headline/summary, picks and rewords bullets, picks skills, names a template. Never changes the career record.
 - **Hunt state** (`hunt/seen.yaml`): the roles and posts the hunt has already judged, written through `/api/p/<person>/hunt`.
-- **Warm route** (`outreach` on a job): people at the company, drafts the person sends, and a log of what went out (each entry a copy of the message), written by the fenix-warm-route skill through `/api/p/<person>/jobs/<id>/outreach`; a message the person wrote and sent themselves (an X DM included) is logged there too (`POST { sent }`); the job page's Warm route tab marks drafts sent or replied. Claude never sends, connects or messages.
+- **Warm route** (`outreach` on a job): people at the company, drafts the person sends, and a log of what went out; the fenix-warm-route skill holds the API. Claude never sends, connects or messages.
 - **Jobs** (`jobs/*.md`), **stories** (`stories/*.md`), **interviews** (`interviews/*.md`, one per round, plus `interview-answers.md`), **memory** (`memory/`), **templates** (`templates/`).
-- **Number rule:** every number in a CV version, LinkedIn draft or warm-route draft must already be in the career record or a story (`pnpm check:claims`; the outreach route refuses an unbacked draft).
+- **Number rule:** every number in a CV version, LinkedIn draft or warm-route draft must already be in the career record or a story: `pnpm check:data` blocks an unbacked one, `pnpm check:claims` lists them, and the outreach route refuses an unbacked draft.
 
 ## Writing data
 
-- The app's API and `pnpm fenix <command>` own jobs, answers, CV versions, the career record and settings; both go through `lib/store`. Skills write memory, stories, interviews and personal templates directly, then run `pnpm check:data`.
+- The app's API and `pnpm fenix <command>` own jobs, answers, CV versions, the career record and settings; both go through `lib/store`. Skills write memory, stories, interviews and personal templates directly, then run `pnpm check:data` and `pnpm data:commit <person> "<what changed>"`.
 - A profile folder with a `.scratch-profile` file is a throwaway: its saves are never committed (`pnpm fenix create-profile --scratch`, `remove-scratch`).
 - `settings.cvFolder` gets a copy of each saved CV PDF; `pnpm fenix sync-cvs <person>` fills it from the live CV versions.
 
@@ -48,13 +48,13 @@ Spec-driven: **fenix-spec → fenix-plan → fenix-build** (skills in `.claude/s
 ## Commands
 
 - `pnpm get-started` — first run: installs the libraries, makes `data/` a git repo, adds the demo person, creates `.env`, installs Chromium.
-- `pnpm dev` — dev server on **port 3007**. Server code that calls the app itself (PDF render) uses `APP_URL` from `lib/app-url.ts`; keep its default in step with the `-p` port in `package.json`.
+- `pnpm dev` — dev server on **port 3007**. Server code that calls the app itself (PDF render) uses `APP_URL` from `lib/app-url.ts`; `pnpm check:start` fails if its default and the `-p` port in `package.json` differ.
 - **`data/` is its own git repo**, ignored by this one. `pnpm backup` commits it and pushes when it has a remote. Restore: `git clone <private data repo> data`.
-- **Never run `git clean -ffdx` in this repo** (it is denied in `.claude/settings.json`): the doubled `-f` deletes the nested `data/` repo. A git worktree has no `data/`; set `FENIX_DATA_DIR` to the main checkout's `data/` there.
+- `git clean` is denied in `.claude/settings.json` because `-ffdx` deletes the nested `data/` repo. A git worktree has no `data/`; set `FENIX_DATA_DIR` to the main checkout's `data/` there.
 - `pnpm check:closed <person> [--write]` asks Ashby, Greenhouse and Lever whether open jobs are still posted; `--write` marks closed ones.
 - `pnpm repair:location <person> [--write]` re-checks jobs saved as on-site or US-only: a Canadian location becomes `home_onsite` (or `country_ok` when remote), OpenAI/Anthropic in SF or NYC becomes `exception_ok`; agent-placed jobs are re-staged, ones the person moved keep their stage.
 - `pnpm backfill:posted <person> [--write]` asks the same boards when open and applied jobs were posted; `--write` stores the date. Jobs carry `postedAt`; one 21 days old or more with fit under `strongMatchFit` is held in Found as stale (`lib/jobs/freshness.ts`).
-- Checks: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm check:data`, `check:claims`, `check:templates`, `check:isolation`, `check:public`, `check:store`, `check:jobs`, `check:hunt` (the hunt scanner's parsers, offline), `check:resolve`, `check:tailor`, `check:liveness`, `check:start`.
+- Checks: the `run:` steps in `.github/workflows/checks.yml` (CI runs them on every push to `main`; `check:templates` and `check:isolation` need Fenix running). Before a `git push`, a Claude Code hook runs `pnpm lint` and `pnpm exec tsc --noEmit` and blocks the push if either fails.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -65,3 +65,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

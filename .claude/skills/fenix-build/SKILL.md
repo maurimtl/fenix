@@ -54,7 +54,7 @@ For each task in `## Plan`:
 4. **Run the verification from the plan.** Full command, fresh, complete output. Tests → read the count. Type check → 0 errors. Build → exit 0. **A subagent's success report is not verification** — read `git diff` for the files it claimed to touch.
    - Browser/PDF behavior: defer interactive browsing to Step 5's single pass rather than snapshotting pages every task; per task, a curl or script check is enough.
 5. **If it passes:** append `- done: task <N>: <verification summary>, <commit SHA>` to `## Status`.
-6. **If it fails:** stop. Find root cause before fixing (`obra-systematic-debugging`) — symptom fixes are failure. Escalate if stuck.
+6. **If it fails:** stop. Find root cause before fixing (`obra-systematic-debugging`) — symptom fixes are failure. After 3 failed fixes, that skill's stop applies: stop and ask the owner, an exception to the Stop list.
 
 ### Step 4 — Commits
 

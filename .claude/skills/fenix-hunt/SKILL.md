@@ -1,6 +1,6 @@
 ---
 name: fenix-hunt
-description: Use when someone asks to hunt, search, or scan for jobs for a Fenix profile, or to run a fresh pass (or runs /fenix-hunt). Scans every job source a script can read (company boards, Himalayas, Wellfound, YC, fund and Canadian tech boards), browses LinkedIn jobs and "we're hiring" posts on LinkedIn and X in that person's signed-in Chrome, plus Lenny's Jobs, remote-job boards, startup.jobs, hiring.cafe, Google and Meta careers; checks each role against the person's settings (pay floor, remote rule, target titles), saves every job to their Fenix pipeline at localhost:3007, and drafts a tailored CV for strong matches. Never applies or messages anyone.
+description: Use when someone asks to hunt, search, or scan for jobs for a Fenix profile, or to run a fresh pass (or runs /fenix-hunt). Scans every board a script can read, plus LinkedIn and X jobs and hiring posts and the browser-only boards in that person's signed-in Chrome; checks each role against the person's settings (pay floor, remote rule, target titles), saves every job to their Fenix pipeline at localhost:3007, and drafts a tailored CV for strong matches. Never applies or messages anyone.
 ---
 
 # Hunt (script sources, LinkedIn jobs and posts, X, job boards → Fenix pipeline)
