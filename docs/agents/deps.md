@@ -6,7 +6,7 @@ Read by `fenix-deps`. Specifics only; the method lives in the skill. List creden
 
 - Package manager and lockfiles: pnpm 10 (`packageManager` in `package.json`), `pnpm-lock.yaml` only. No Python or Rust lockfile; `check:hunt` runs stdlib Python.
 - Update bot: none. The sweep is the only channel.
-- Where the strongest gates run: `.github/workflows/checks.yml` on push to main and on pull requests (macOS, because `check:templates` measures macOS fonts). No local hooks.
+- Where the strongest gates run: `.github/workflows/checks.yml` on push to main and on pull requests (macOS, because `check:templates` measures macOS fonts). Locally, a Claude Code hook (`.claude/hooks/check-before-push.sh`) runs lint and tsc before any `git push`.
 
 ## Channels
 
@@ -29,8 +29,8 @@ Read by `fenix-deps`. Specifics only; the method lives in the skill. List creden
 ## Apply and verify
 
 - Update command: `pnpm update <packages> --latest` with the tier's packages named.
-- Gate: the `run:` steps in `.github/workflows/checks.yml` (lint, tsc, the `check:*` scripts incl. `check:hunt` and `check:public`). `check:templates` and `check:isolation` need a server: run them against a throwaway one from a git worktree on another port (`FENIX_DATA_DIR` set) with `--base`. A Claude Code hook also runs lint and tsc before any `git push`.
-- PDF proof for `playwright` and rendering-side Tier B bumps: in a worktree at the old commit, start a server on another port, then `tsx scripts/snapshot-app.ts capture <old> --base <old server> --profile <p> --live`, `capture <new> --base <new server> --profile <p>`, `compare <old> <new> --only pdfs`. Back up `.scratch/migration/ids.json` first; `--live` rewrites it. The 238-PDF capture takes about 10 minutes per side.
+- Gate: exactly the `run:` steps in `.github/workflows/checks.yml`, whatever they list today (lint, tsc and the `check:*` steps there; `check:banner-api`, `check:closed` and `check:pdfs` are not in it). `check:templates` and `check:isolation` need a server: run them against a throwaway one from a git worktree on another port (`FENIX_DATA_DIR` set) with `--base`. A Claude Code hook also runs lint and tsc before any `git push`.
+- PDF proof for `playwright` and rendering-side Tier B bumps: in a worktree at the old commit (`git worktree add --detach .scratch/wt-old <old sha>`, `pnpm install --frozen-lockfile`, `pnpm exec playwright install chromium`), start the old server with `FENIX_DATA_DIR=<main checkout>/data APP_URL=http://127.0.0.1:3017 pnpm exec next dev -p 3017 -H 127.0.0.1`; the new side is the owner's server on 3007, restarted on the new versions. Both sides read the same `data/`, so a difference can only come from the code. From the main checkout, then `tsx scripts/snapshot-app.ts capture <old> --base <old server> --profile <p> --live`, `capture <new> --base <new server> --profile <p>`, `compare <old> <new> --only pdfs`. Back up `.scratch/migration/ids.json` first; `--live` rewrites it. The 238-PDF capture takes about 10 minutes per side.
 - Advisory proof: `pnpm audit --prod` reaches "No known vulnerabilities found" and the open-alert feed above is empty after the push.
 
 ## Notes on specific majors
