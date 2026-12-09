@@ -17,9 +17,9 @@ In:
 1. Two new remote verdicts, both passed by `classify`:
    - `home_onsite`: on-site or hybrid in the person's home country.
    - `exception_ok`: on-site or hybrid elsewhere, covered by one of `settings.exceptions`; `remoteEvidence` names the exception.
-2. A home-country pay floor: `settings.homeFloorUsd` (Mauricio: 200,000). It applies when the verdict is `home_onsite` or the posted pay is in the home country's currency (CAD); otherwise `floorUsd` (250,000) applies.
+2. A home-country pay floor: `settings.homeFloorUsd` (the owner: 200,000). It applies when the verdict is `home_onsite` or the posted pay is in the home country's currency (CAD); otherwise `floorUsd` (250,000) applies.
 3. The hunt and apply skills use the verdicts: the hunt checks exceptions before saving any `onsite`, and a role whose listing says remote in the home country is never `onsite` or `us_only`.
-4. Mauricio's settings: `remoteRule` says on-site or hybrid anywhere in Canada counts; the Big Tech and Stripe Toronto exceptions are removed as redundant; the OpenAI/Anthropic relocation exception stays; `homeFloorUsd: 200000`.
+4. The owner's settings: `remoteRule` says on-site or hybrid anywhere in Canada counts; the Big Tech and Stripe Toronto exceptions are removed as redundant; the OpenAI/Anthropic relocation exception stays; `homeFloorUsd: 200000`.
 5. Repair of stored jobs: a one-off script re-checks every job filtered on location (Canadian location → `home_onsite`; OpenAI or Anthropic in SF or NYC → `exception_ok`; "Remote" with a Canadian place → `country_ok`), re-classifies agent-set stages, leaves person-set stages alone, and prints every change before writing.
 
 Out:
@@ -57,7 +57,7 @@ None.
 | `scripts/check-jobs.ts` | the spec's cases | modified |
 | `scripts/repair-location.ts` | one-off: re-verdict and re-stage jobs filtered on location; `--write` to apply | new |
 | `.claude/skills/fenix-hunt/SKILL.md`, `.claude/skills/fenix-apply/SKILL.md` | the verdict list and the exception check | modified |
-| `data/mauricio/profile.yaml` (via `pnpm fenix set-profile`) | `remoteRule`, exceptions, `homeFloorUsd` | modified |
+| `data/<owner>/profile.yaml` (via `pnpm fenix set-profile`) | `remoteRule`, exceptions, `homeFloorUsd` | modified |
 | `CLAUDE.md`, `docs/architecture.md` | the verdicts and the home floor | modified |
 
 ### Tasks
@@ -87,7 +87,7 @@ Plus `tsc`. Commit.
 Files: the page, `components/job-card.tsx`.
 Verification: `tsc`, lint; curl a CAD job's page and see the gauge's floor value at 200k. Commit.
 
-**3. Settings.** Run `pnpm fenix set-profile mauricio <yaml>` with:
+**3. Settings.** Run `pnpm fenix set-profile <owner> <yaml>` with:
 - `homeFloorUsd: 200000`;
 - `remoteRule`: "Remote and hiring in Canada (or North America, or anywhere); on-site or hybrid anywhere in Canada; or the employer sponsors a US work visa. No US work authorization.";
 - `exceptions`: only the OpenAI/Anthropic relocation line.
@@ -109,7 +109,7 @@ For a changed job:
 
 It prints one line per change (old → new verdict, old → new stage, fit, company, title). Without `--write` it writes nothing. Reuse `upsertJob`'s pieces (`classify`, `moveStage`, `writeJob`, `commitProfile` under `withProfileLock`); export `moveStage` if it's private.
 Files: the script, `lib/jobs/repo.ts` (export only).
-Verification: a dry run lists Power Factors → `home_onsite` → FOUND or SHORTLISTED, the Toronto hybrid roles, OpenAI Product Growth → `exception_ok` (stage stays Shortlisted, it is user-set), and Hello Heart is not listed. Show the list to Mauricio, then `--write`. Then `pnpm check:data`. Commit the script.
+Verification: a dry run lists Power Factors → `home_onsite` → FOUND or SHORTLISTED, the Toronto hybrid roles, OpenAI Product Growth → `exception_ok` (stage stays Shortlisted, it is user-set), and Hello Heart is not listed. Show the list to the owner, then `--write`. Then `pnpm check:data`. Commit the script.
 
 **5. Skills.**
 - `fenix-hunt` remote verdict list: add both verdicts. `onsite` becomes "on-site or hybrid outside the home country and not covered by an exception". Before saving `onsite`, read `settings.exceptions`. A listing that says remote in the home country is never `onsite` or `us_only`.
@@ -131,7 +131,7 @@ Verification: grep both skills for the old one-line `onsite` rule (gone); `pnpm 
 
 ### Risks
 
-- **Pattern-matching in the repair** can mislabel a job whose text mentions Canada in passing ("not open to Canada"). Mitigation: the dry run is shown to Mauricio before `--write`; matching looks at `locationText` first.
+- **Pattern-matching in the repair** can mislabel a job whose text mentions Canada in passing ("not open to Canada"). Mitigation: the dry run is shown to the owner before `--write`; matching looks at `locationText` first.
 - **Pay posted in USD for a Canadian on-site role** uses the home floor (the verdict decides), which is the intent.
 
 ### Out of scope
@@ -140,7 +140,7 @@ Verification: grep both skills for the old one-line `onsite` rule (gone); `pnpm 
 
 ### Robustness review
 
-Skipped: 6 tasks with every premise grepped in this session (classify's single caller, the exhaustive label switches, the separate input enum, no floor logic in the scanner), and the one risky step (the repair) prints its full list for Mauricio before writing.
+Skipped: 6 tasks with every premise grepped in this session (classify's single caller, the exhaustive label switches, the separate input enum, no floor logic in the scanner), and the one risky step (the repair) prints its full list for the owner before writing.
 
 ## Status
 
@@ -152,9 +152,9 @@ Skipped: 6 tasks with every premise grepped in this session (classify's single c
 - done: task 3: set-profile applied homeFloorUsd 200000, the new remoteRule, exceptions down to the OpenAI/Anthropic line; profile reads back with all three; check:data ok; data repo 6b7bb14
 - in-progress: task 4
 - amended task 4: the write is `reverdictJobs(profile, changes, write)` in lib/jobs/repo.ts (lock, classify, moveStage for agent stages, one commit), not an exported moveStage; the dry run and the write share it. Jobs are selected by verdict (onsite/us_only), not filterReason, since user-moved jobs (OpenAI Product Growth) no longer carry a remote reason. Matching reads locationText only (evidence mentions Canada in passing); a Canadian place counts only before any US place; "remote" means country_ok only when no US place is named (Stripe Mobile: Toronto office, remote in Spain/US → home_onsite). Script: `pnpm repair:location`, 158d856
-- task 4 dry run: 61 verdicts change, 40 stages move; Power Factors → FOUND, Toronto hybrid roles → FOUND/SHORTLISTED, OpenAI Product Growth → exception_ok and stays SHORTLISTED (user-set), Hello Heart not listed. --write waits for Mauricio.
+- task 4 dry run: 61 verdicts change, 40 stages move; Power Factors → FOUND, Toronto hybrid roles → FOUND/SHORTLISTED, OpenAI Product Growth → exception_ok and stays SHORTLISTED (user-set), Hello Heart not listed. --write waits for the owner.
 - done: task 5: old one-line onsite rule gone from fenix-hunt; check:hunt 152/152, e215b17
 - done: task 6: CLAUDE.md and architecture name the verdicts, the home floor and repair:location; lint, tsc, check:jobs 122, store 24, hunt 152, isolation 31, resolve, tailor, templates 32 green, 1824216
 - review: 6 of 7 findings fixed (ambiguous Canadian names, short US list, hard-coded exception now gated on settings.exceptions, stale remote: reason on kept stages, Shortlisted hint and empty-board text name the floor per job, euro home currencies); the 7th (onsite label on unrepaired Canadian jobs) is closed by the repair --write. Dry run unchanged: 61 verdicts, 40 stage moves. 48aa570
 - done: task 4: repair:location --write, data repo 728a25f: 61 verdicts, 40 stage moves; a re-run changes 0; Power Factors home_onsite FOUND, OpenAI Product Growth exception_ok SHORTLISTED (user-set, kept), Hello Heart us_only FILTERED_OUT; check:data ok; Power Factors page shows "On-site or hybrid in Canada" and the $200k floor
-- final: 48aa570, 6/6 tasks done. Open choice for Mauricio: fit doesn't affect Shortlisted, so low-fit OpenAI roles sit there
+- final: 48aa570, 6/6 tasks done. Open choice for the owner: fit doesn't affect Shortlisted, so low-fit OpenAI roles sit there

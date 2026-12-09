@@ -172,7 +172,7 @@ The ATS findings come from third-party extraction tests (sources below), not fro
 
 3. **Fix Classic and rework Compact.**
    - **Do:**
-     - Remove `letter-spacing` from headings; keep small caps or capitals by size and weight.
+     - Remove `letter-spacing` from headings; keep small caps or uppercase by size and weight.
      - Add `font-variant-ligatures: none` to `body` in both.
      - Compact: `template.yaml` name "One page, dense" (id stays `compact`); body text about 9pt; skills, education and courses as ordinary one-column sections in that order after Experience.
      - Description lines in `template.yaml` updated to say what each design is for.

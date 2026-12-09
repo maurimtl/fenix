@@ -6,7 +6,7 @@
 
 ### Problem / motivation
 
-Cold applications reach an interview about 3% of the time; referred candidates about 40% (Ashby, 38M applications, 2021–24). Mauricio's three interviews (The Trading Floor, handl.io, Nubank) came through a small local posting, a personal intro and an inbound recruiter, none from a plain cold apply. 31 of the 36 postings he applied to that showed a count had 100+ applicants. Fenix never looks for a person at the company before he applies.
+Cold applications reach an interview about 3% of the time; referred candidates about 40% (Ashby, 38M applications, 2021–24). The owner's three interviews (The Trading Floor, handl.io, Nubank) came through a small local posting, a personal intro and an inbound recruiter, none from a plain cold apply. 31 of the 36 postings they applied to that showed a count had 100+ applicants. Fenix never looks for a person at the company before they apply.
 
 The hunt reads only page 1 of LinkedIn's past-24-hours and under-10-applicants searches, and the fresh pass skips the under-10 search, so the less crowded roles are the ones read least.
 
@@ -31,7 +31,7 @@ Out:
 - `pnpm check:store` passes with the new job field; `pnpm exec tsc --noEmit` and `pnpm lint` pass.
 - A batch run on 3 real CV-ready jobs stores contacts and drafts on each; the job page's Warm route tab shows them with working Copy buttons.
 - "Mark sent" and "Replied" record a log entry that survives a reload.
-- An email draft appears in Gmail with "Best, Mauricio" and his signature block as HTML.
+- An email draft appears in Gmail with "Best, <first name>" and their signature block as HTML.
 - Every run uses at most 10 filtered LinkedIn people searches and reports how many it used.
 - A fresh pass's report shows the under-10 pass with the number of pages read, and the counts of 100+ and under-10 postings.
 
@@ -170,7 +170,7 @@ Verification: `pnpm check:store`; `pnpm check:data` on real data passes. Commit.
 
 Writes: a retried PUT gives the same file. A double-clicked Mark sent is deduped. A skill PUT racing a UI POST is serialised by the lock, and the log is never replaced by a PUT.
 Files: `lib/jobs/schema.ts`, `lib/jobs/repo.ts`, the route.
-Verification: one curl script, `.scratch/outreach-api.sh`, against `pnpm dev` on 3007 (if it isn't up, ask Mauricio; don't start it). It uses a scratch profile (`pnpm fenix create-profile --scratch`) with one LinkedIn job POSTed through `/api/p/<p>/jobs`, and asserts in order:
+Verification: one curl script, `.scratch/outreach-api.sh`, against `pnpm dev` on 3007 (if it isn't up, ask the owner; don't start it). It uses a scratch profile (`pnpm fenix create-profile --scratch`) with one LinkedIn job POSTed through `/api/p/<p>/jobs`, and asserts in order:
 - PUT then GET shape;
 - a draft containing "47%" → 422;
 - POST `sent` twice → `logged` true then false;
@@ -236,14 +236,14 @@ Commit.
 - **Report:** per job, the contacts, the plan and the drafts; searches (run and month); invites left; long shots.
 
 Files: the skill, `docs/learnings/linkedin.md`.
-Verification: run on 3 real CV-ready jobs for mauricio (the 3 most crowded unless he picks). Each job file gains `outreach`, the Warm route tab shows it, and the report's search count is ≤ 10. Nothing is sent. Commit.
+Verification: run on 3 real CV-ready jobs for the owner (the 3 most crowded unless they pick). Each job file gains `outreach`, the Warm route tab shows it, and the report's search count is ≤ 10. Nothing is sent. Commit.
 
 **8. The warm-route skill: email drafts.** A section in the same skill:
 - Step b′: Gmail `search_threads` for the company's domain (from `companyUrl`, or the posting's site) finds `email_history` contacts.
 - When the chosen recipient has a known address and isn't reachable by a LinkedIn message, create the email with Gmail `create_draft`, using `htmlBody` and the sign-off from `feedback-email-drafts.md`, and store `gmailDraftId`.
 
 Files: the skill.
-Verification: on one of task 7's jobs with a known address (or a scratch job with Mauricio's own address as recipient), the Gmail draft exists, ends "Best," / "Mauricio" with the signature's LinkedIn link as a real `<a>`, and its id is on the draft. Commit.
+Verification: on one of task 7's jobs with a known address (or a scratch job with the owner's own address as recipient), the Gmail draft exists, ends "Best," / "<first name>" with the signature's LinkedIn link as a real `<a>`, and its id is on the draft. Commit.
 
 **9. Apply skill hook.** Add to `fenix-apply`, between "Fenix is up" and "The job and its CV":
 - No `outreach` → run the warm-route skill for this job.
@@ -340,9 +340,9 @@ Verification: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm check:store` (a fixtu
 - done: task 7: live run on SimplePractice, PointClickCare, OpenAI (all PUT ok; 7 people searches, ledger 7; premium true; Warm route tab shows the plan for each; check:data green); the run fixed the skill (company id from page source, product-keyword search, former employees as first_degree, noreply senders) and the learnings, f0ba657. Amended: a link's digits no longer count under the number rule (claims.ts strips URLs) instead of the skill dropping links; the SimplePractice ask was reworded per cv-rules ('measured bets'). PointClickCare's posting was closed: flagged with postingClosedAt.
 - done: task 9: GET askStatus gives 'stop, send the ask' for SimplePractice and OpenAI and 'continue' for PointClickCare, matching the tab's plan line, f0ba657
 - in-progress: task 8
-- done: task 8: a Gmail draft in the skill's format (to his own address) has 'Best, / Mauricio' and the signature; its id on the scratch job shows 'In your Gmail drafts' and the subject on the tab. Finding: Gmail rewrites the signature's LinkedIn href to a google.com/url redirect even for an htmlBody-only draft (checked in the compose window); the email-draft memory said HTML avoids it, now corrected. Both test drafts deleted. No code change.
+- done: task 8: a Gmail draft in the skill's format (to their own address) has 'Best, / <first name>' and the signature; its id on the scratch job shows 'In your Gmail drafts' and the subject on the tab. Finding: Gmail rewrites the signature's LinkedIn href to a google.com/url redirect even for an htmlBody-only draft (checked in the compose window); the email-draft memory said HTML avoids it, now corrected. Both test drafts deleted. No code change.
 - in-progress: task 10
 - done: task 10: live test, under-10 search (past week, Canada) page 2 gave 25 new cards with filters kept; hunt skill edited; check:hunt 152/152, 76d144c. The fresh-pass report check happens on the next real run.
 - ui pass: Playwright (.scratch/warm-ui.mjs) on the scratch job, 8/8: Copy fills the clipboard, Mark sent survives a reload, plan line follows (asked → replied), Undo back to Mark sent, no sideways scroll at 375px, tab marked current
 - review: 6 findings; 5 fixed (3358506): search ledger keyed by checkedAt (a retry counted twice), sources read inside the lock with a 500 on a failed read, emails and trailing punctuation skipped by the number check, outreachView only on the Warm route tab, a 404 mark refreshes the panel. 1 no change: askStatus already counts only sends to 1st-degree and past-colleague contacts, and an undone send leaves the log. Re-verified: outreach-api.py 18/18, warm-ui.mjs 8/8 twice, check:jobs 111/111, check:store 24/24, tsc, lint.
-- final: 3358506, 11/11 tasks done. Scratch profile outreach-test removed. Left for the first real runs: the fresh pass's report lines (task 10) and an email draft to a real contact (task 8 was checked with a test draft to his own address).
+- final: 3358506, 11/11 tasks done. Scratch profile outreach-test removed. Left for the first real runs: the fresh pass's report lines (task 10) and an email draft to a real contact (task 8 was checked with a test draft to their own address).

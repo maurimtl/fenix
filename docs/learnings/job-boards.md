@@ -101,7 +101,7 @@ The résumé's file input is inside the same-origin `profileBuilder` iframe, so 
 
 ## Ashby's Location field doesn't find Montreal
 
-On Runway's Ashby form (2026-11-15) the Location autocomplete answered "No results" to "Montreal", "Montr" and "Montréal", though its geo lookups were sent. "Canada" is listed, and that's what Mauricio picked. On Ashby forms, type "Canada" first.
+On Runway's Ashby form (2026-11-15) the Location autocomplete answered "No results" to "Montreal", "Montr" and "Montréal", though its geo lookups were sent. "Canada" is listed, and that's what the owner picked. On Ashby forms, type "Canada" first.
 
 ## startup.jobs and Meta search quirks (2026-11-15)
 

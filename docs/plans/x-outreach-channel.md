@@ -23,7 +23,7 @@ Out: the warm-route skill searching X; follow-up reminders; a form on the page f
 ### Success criteria
 
 1. Logging the Cloudflare DM returns 200; the job file has one `sent` log entry with channel `x_message` and the exact text.
-2. `/p/mauricio/jobs/jmwv9pm2p5a0fc15af4f3?tab=warm-route` shows "Not checked yet" and lists Alex Miller · X message · 2026-11-24 under Sent earlier; Replied records a reply; undo removes it.
+2. `/p/<owner>/jobs/jmwv9pm2p5a0fc15af4f3?tab=warm-route` shows "Not checked yet" and lists Alex Miller · X message · 2026-11-24 under Sent earlier; Replied records a reply; undo removes it.
 3. A logged message with unbacked numbers is accepted; a `PUT` draft with unbacked numbers still returns 422 (new cases in `check:jobs` / `check:store`).
 4. A later warm-route `PUT` on the job replaces contacts and drafts and keeps the X log entry.
 5. `pnpm exec tsc --noEmit`, `pnpm lint`, `check:data`, `check:claims`, `check:jobs`, `check:store` pass.
@@ -75,7 +75,7 @@ Open question resolved (changed after review): a hand-logged message goes in the
 
 4. **Docs for the skills.** In `fenix-warm-route/SKILL.md`, a short section: when the person says they sent a message the skill didn't draft (any channel, X included), `POST …/outreach { sent: {…} }`; Claude still never sends. Line ~51's contact fields gain `xUrl`. In `CLAUDE.md`'s warm-route bullet, add that a message the person wrote and sent is logged the same way. Verify: `pnpm check:data` passes. Commit.
 
-5. **Move the Cloudflare DM.** `POST /api/p/mauricio/jobs/jmwv9pm2p5a0fc15af4f3/outreach` with `sent`: Alex Miller, title "ETI, Cloudflare" (dropped: no contact is stored), `xUrl` https://x.com/alexlmiller, `hiring_team`, `x_message`, the exact text, `at` 2026-11-24T22:30:00Z. `PATCH` notes to keep only the CV reminder and the Chief of Staff line. Verify: success criteria 1 and 2 on the real job (the job file shows the entry; the tab shows it; Replied then Undo leaves it sent only).
+5. **Move the Cloudflare DM.** `POST /api/p/<owner>/jobs/jmwv9pm2p5a0fc15af4f3/outreach` with `sent`: Alex Miller, title "ETI, Cloudflare" (dropped: no contact is stored), `xUrl` https://x.com/alexlmiller, `hiring_team`, `x_message`, the exact text, `at` 2026-11-24T22:30:00Z. `PATCH` notes to keep only the CV reminder and the Chief of Staff line. Verify: success criteria 1 and 2 on the real job (the job file shows the entry; the tab shows it; Replied then Undo leaves it sent only).
 
 ### Premises
 

@@ -6,7 +6,7 @@
 
 ### Problem / motivation
 
-The job page is where Mauricio decides whether to apply, and today he has to leave it to decide.
+The job page is where the owner decides whether to apply, and today they have to leave it to decide.
 
 - **"Why it fits" and "Watch out for" are one paragraph each.** The hunt writes several separate points (level, pay, location, domain gap, posting age) into one run of sentences, and the page prints it as one `<p>`. He asked on 2026-11-15 for bullets, with short headlines where they help.
 - **The saved job description is a block of text.** The page prints it in a `<pre>`. When the hunt saves the posting with its line breaks it is readable but long; when it saves an excerpt (as the 2026-11-14 hunt did for 15 jobs, to save reading cost) it is a single flat paragraph with the headings and bullets gone.
@@ -227,7 +227,7 @@ Two fresh reviewers read the spec, the plan and the code. Their findings are fol
 
 ## Addendum (2026-11-15, approved in chat the same day)
 
-**Why.** After the build, Mauricio opened an older job (1Password, Director of Product, AI Growth): the page is long (16 application answers) and its posting is one flat block. He asked for tabs, and for existing postings to get their formatting back.
+**Why.** After the build, the owner opened an older job (1Password, Director of Product, AI Growth): the page is long (16 application answers) and its posting is one flat block. They asked for tabs, and for existing postings to get their formatting back.
 
 **Scope.**
 - A. **Tabs on the job page**, chosen by `?tab=` in the address so links and the back button work and no client script is needed: **Overview** (the apply or interview prompt, interviews, banners, fit notes, watch-outs, the role summary, his notes), **Application** (the answers and the CV link; shown when there are answers), **Posting** (the full posting, open; shown when one is saved). The sidebar stays on every tab. An unknown or empty tab falls back to Overview.

@@ -8,7 +8,7 @@
 
 The board scanner keeps a role only when its title passes `keep_title` (`.claude/skills/fenix-hunt/hunt_core.py`): Director, Head, VP, Chief, or "Product … Lead". Senior individual-contributor titles are dropped: "Member of Product Staff", "Senior Product Manager", "Staff Product Manager". Only dream companies (`settings.dreamCompanies`) keep every product title.
 
-Mauricio applies to these roles at top AI companies (Cohere PM, Stripe and Ashby Staff PM, Runway Member of Product Staff, Agents). They reach him only through LinkedIn. Runway's role was found by hand: `boards.py runway-ml` read 50 roles and kept 0.
+The owner applies to these roles at top AI companies (Cohere PM, Stripe and Ashby Staff PM, Runway Member of Product Staff, Agents). They reach the owner only through LinkedIn. Runway's role was found by hand: `boards.py runway-ml` read 50 roles and kept 0.
 
 Separately, the `home` flag (which tells the session to read a role) matches only the home country's name. A posting that says "open to hiring around the world" is not flagged, so the session's rule "read a role when home=True, when its location says remote without a country, or when it is dream" can skip it when the location lists US cities.
 
@@ -17,7 +17,7 @@ Separately, the `home` flag (which tells the session to read a role) matches onl
 In:
 - Company boards keep Senior, Staff, Principal and Group Product Manager titles and "Member of Product Staff", in addition to today's titles.
 - A role whose location or description says it hires anywhere / worldwide / around the world / globally is flagged for reading like a home-country mention.
-- `targetTitles` in Mauricio's settings gains "Senior / Staff PM at AI companies", so fit scoring doesn't mark these roles off-level.
+- `targetTitles` in the owner's settings gains "Senior / Staff PM at AI companies", so fit scoring doesn't mark these roles off-level.
 - The fenix-hunt skill text describes the new title rule and flag.
 
 Out:
@@ -60,18 +60,18 @@ Open question resolved: the worldwide flag is a new field, `openWorld`, printed 
 | `.claude/skills/fenix-hunt/scan.py` | boards call `keep_title(..., board=True)`; `finish` sets `openWorld`; `role_line` prints ` | world` | modified |
 | `.claude/skills/fenix-hunt/test_scan.py` | title cases for board vs feed; `open_world` cases; `finish` sets the field | modified |
 | `.claude/skills/fenix-hunt/SKILL.md` | "Script sources": boards keep senior IC titles; read a role when `world` is set | modified |
-| `data/mauricio/profile.yaml` (via `pnpm fenix set-profile`) | `targetTitles` gains "Senior / Staff PM at AI companies" | modified (data repo) |
+| `data/<owner>/profile.yaml` (via `pnpm fenix set-profile`) | `targetTitles` gains "Senior / Staff PM at AI companies" | modified (data repo) |
 
 ### Tasks
 
-0. **Baseline count.** Before any code change: `OUT=.scratch/hunt/before.json python3 .claude/skills/fenix-hunt/scan.py --profile mauricio --only boards --all`, record the `N roles` line. Bounds: one request per watchlist board (~135) plus the detail cap the scanner already has.
+0. **Baseline count.** Before any code change: `OUT=.scratch/hunt/before.json python3 .claude/skills/fenix-hunt/scan.py --profile <owner> --only boards --all`, record the `N roles` line. Bounds: one request per watchlist board (~135) plus the detail cap the scanner already has.
 1. **Title rule.** Add `SENIOR_IC = r"\b(senior|sr\.?|staff|principal|group|lead)\b.*\bproduct manager\b|\bmember of (the )?product staff\b"` and a `board` parameter: `keep_title` returns True for `SENIOR_IC` matches only when `board=True` (after the existing `SKIP` check, so "Senior Product Designer" stays out). `scan_boards` passes `board=True`; `scan_feeds` is unchanged. Reuse: extends `keep_title`, no new helper (grepped `keep_title`: callers are `scan_boards`, `scan_feeds`, tests). Edges: empty title stays False.
    Verification: `pnpm check:hunt` with literal cases — board=True keeps "Member of Product Staff, Agents", "Senior Product Manager, Agents", "Staff Product Manager", "Principal Product Manager, Platform", "Group Product Manager"; board=False drops the same five; board=True still drops "Product Manager, Billing", "Associate Product Manager", "Senior Product Designer", "Senior Product Marketing Manager". Existing cases unchanged. Commit.
 2. **Worldwide flag.** Add `OPEN_WORLD`: a hiring/hire/hires/remote/work/based/located/candidate/distributed/team/employees word followed within four words by anywhere / around the world / worldwide / globally / any country, case-insensitive; `open_world(text)` returns a bool. `finish` sets `r["openWorld"] = open_world(f"{r['loc']} {r['text']}")` next to `homeMention`; `role_line` appends ` | world` when set. Edges: empty or missing text → False; non-ASCII passes through `re` unchanged.
    Verification: `pnpm check:hunt` with literal cases — True: "open to hiring around the world for the right candidate", "Remote: work from anywhere", "candidates based anywhere in North America or Europe"; also True: "We hire globally", "our team is distributed worldwide"; False: "Trusted by teams worldwide" (accepted miss: "teams" plural is not a trigger), "", "shipping globally since 2010", "Remote (US only)". Plus one `finish` case asserting `openWorld` on a role whose text has the Runway sentence. Commit.
 3. **Live check and count.** `OUT=.scratch/hunt/boards.json python3 .claude/skills/fenix-hunt/boards.py runway-ml` prints "Member of Product Staff, Agents" with ` | world`. Then rerun task 0's command to `.scratch/hunt/after.json` and report before vs after counts (baseline: 143 roles). Decision rule: if the after count is more than 60 roles above the baseline, restrict senior IC titles to the AI section of `watchlist.txt` (entries after the "Fast-growing AI companies" header, plus dream companies) before committing; otherwise keep them for all boards. No commit.
-4. **Skill text and settings.** In SKILL.md "Script sources", say boards also keep Senior/Staff/Principal/Group PM and Member of Product Staff titles, and add "or `world` is set" to the read rule (SKILL.md ~118), and add `world` to the role-line column list (~113). Write `.scratch/runway/settings.yaml` as `settings:\n  targetTitles: [...]` (nested under `settings`, the full list (existing three + "Senior / Staff PM at AI companies"; `set-profile` replaces the array) and run `pnpm fenix set-profile mauricio .scratch/runway/settings.yaml`.
-   Verification: `pnpm check:data` passes and `grep -A5 targetTitles data/mauricio/profile.yaml` shows four entries. Commit (this repo: SKILL.md, plan; data repo commits itself through the store).
+4. **Skill text and settings.** In SKILL.md "Script sources", say boards also keep Senior/Staff/Principal/Group PM and Member of Product Staff titles, and add "or `world` is set" to the read rule (SKILL.md ~118), and add `world` to the role-line column list (~113). Write `.scratch/runway/settings.yaml` as `settings:\n  targetTitles: [...]` (nested under `settings`, the full list (existing three + "Senior / Staff PM at AI companies"; `set-profile` replaces the array) and run `pnpm fenix set-profile <owner> .scratch/runway/settings.yaml`.
+   Verification: `pnpm check:data` passes and `grep -A5 targetTitles data/<owner>/profile.yaml` shows four entries. Commit (this repo: SKILL.md, plan; data repo commits itself through the store).
 
 ### Premises
 

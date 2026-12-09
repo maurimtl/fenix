@@ -142,7 +142,7 @@ _SENTENCE_END = re.compile(r"[.!?,;…]$")
 
 def plain_to_md(text):
     """A posting saved as plain text with line breaks, as light Markdown, without changing a word: typed bullets become
-    bullets, and a short line that reads as a title a heading (at most 8 words, starts with a capital, no sentence ending,
+    bullets, and a short line that reads as a title a heading (at most 8 words, starts uppercase, no sentence ending,
     no "Label: value", no digits, and something after it)."""
     lines = [l.strip() for l in (text or "").replace("\r", "").split("\n") if l.strip()]
     kinds = []
