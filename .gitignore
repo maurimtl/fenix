@@ -17,3 +17,4 @@ build/
 
 # Codex MCP config: holds API keys.
 .codex/config.toml
+__pycache__/
