@@ -32,7 +32,7 @@
           {
             "type": "command",
             "command": "_root=\"${CLAUDE_PROJECT_DIR:-.}\"; [ -f \"$_root/.claude/hooks/check-before-push.sh\" ] || _root=\"$(git rev-parse --show-toplevel 2>/dev/null || echo .)\"; export CLAUDE_PROJECT_DIR=\"$_root\"; \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-before-push.sh",
-            "timeout": 300
+            "timeout": 600
           }
         ]
       }

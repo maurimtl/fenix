@@ -24,9 +24,9 @@ Localhost-only, no auth. Start with `README.md`; the design is in `docs/architec
 - **Career record** (`career.yaml`, `profile.yaml`) = the fixed truth: profile, positions with bullets, education, skills, courses. Edited rarely.
 - **CV version** (`cvs/*.yaml`) = one tailored CV: overrides the headline/summary, picks and rewords bullets, picks skills, names a template. Never changes the career record.
 - **Hunt state** (`hunt/seen.yaml`): the roles and posts the hunt has already judged, written through `/api/p/<person>/hunt`.
-- **Warm route** (`outreach` on a job): people at the company, drafts the person sends, and a log of what went out; the fenix-warm-route skill holds the API. Claude never sends, connects or messages.
+- **Warm route** (`outreach` on a job): people at the company, drafts the person sends, and a log of what went out; a message the person sent themselves (an X DM included) is logged with `POST /api/p/<person>/jobs/<id>/outreach { sent }` (details in the fenix-warm-route skill). Claude never sends, connects or messages.
 - **Jobs** (`jobs/*.md`), **stories** (`stories/*.md`), **interviews** (`interviews/*.md`, one per round, plus `interview-answers.md`), **memory** (`memory/`), **templates** (`templates/`).
-- **Number rule:** every number in a CV version, LinkedIn draft or warm-route draft must already be in the career record or a story: `pnpm check:data` blocks an unbacked one, `pnpm check:claims` lists them, and the outreach route refuses an unbacked draft.
+- **Number rule:** every number in a CV version, LinkedIn draft or warm-route draft must already be in the career record or a story: `pnpm check:data` blocks an unbacked one in a draft or unsent CV and only warns for sent CVs and the live LinkedIn profile, `pnpm check:claims` lists them all, and the outreach route refuses an unbacked draft.
 
 ## Writing data
 
@@ -50,7 +50,7 @@ Spec-driven: **fenix-spec → fenix-plan → fenix-build** (skills in `.claude/s
 - `pnpm get-started` — first run: installs the libraries, makes `data/` a git repo, adds the demo person, creates `.env`, installs Chromium.
 - `pnpm dev` — dev server on **port 3007**. Server code that calls the app itself (PDF render) uses `APP_URL` from `lib/app-url.ts`; `pnpm check:start` fails if its default and the `-p` port in `package.json` differ.
 - **`data/` is its own git repo**, ignored by this one. `pnpm backup` commits it and pushes when it has a remote. Restore: `git clone <private data repo> data`.
-- `git clean` is denied in `.claude/settings.json` because `-ffdx` deletes the nested `data/` repo. A git worktree has no `data/`; set `FENIX_DATA_DIR` to the main checkout's `data/` there.
+- **Never run `git clean -ffdx` in this repo**, in any form (`git -C … clean` included): the doubled `-f` deletes the nested `data/` repo. `Bash(git clean:*)` is denied in `.claude/settings.json`, but that pattern misses other spellings. A git worktree has no `data/`; set `FENIX_DATA_DIR` to the main checkout's `data/` there.
 - `pnpm check:closed <person> [--write]` asks Ashby, Greenhouse and Lever whether open jobs are still posted; `--write` marks closed ones.
 - `pnpm repair:location <person> [--write]` re-checks jobs saved as on-site or US-only: a Canadian location becomes `home_onsite` (or `country_ok` when remote), OpenAI/Anthropic in SF or NYC becomes `exception_ok`; agent-placed jobs are re-staged, ones the person moved keep their stage.
 - `pnpm backfill:posted <person> [--write]` asks the same boards when open and applied jobs were posted; `--write` stores the date. Jobs carry `postedAt`; one 21 days old or more with fit under `strongMatchFit` is held in Found as stale (`lib/jobs/freshness.ts`).
