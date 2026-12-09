@@ -183,3 +183,7 @@ OpenAI's Ashby board refuses a 6th application within 180 days ("Candidates may 
 - `abnormalsecurity` (Greenhouse) answers 404 too; `abnormal` as well. `openevidence` and `Jasper%20AI` read 0 roles.
 - 2026-12-08: hiring.cafe accepts the sort in the address: `searchState={"searchQuery":"head of product","sortBy":"date"}` (on `hiringcafe.com/classic`). It opened on Canada this time. A card's `/job/<slug>` page shows the posting summary and requirements without signing in.
 - 2026-12-08: KEV Group's Greenhouse board (`kevgroup`) is read, but `boards.py` drops "Vice President, Payments" because the title has no product word.
+
+## A bare home city in a Location field gets on-site roles auto-rejected (2026-12-08)
+
+Vouch (Rippling ATS, GM Growth, SF/NY hybrid) rejected an application about 5½ hours after it went in, "due to our location policy outlined in our job description". The form's Location field said only the candidate's Canadian city, though they would relocate. Recruiters and screening rules read that field first. For an `exception_ok` role, write the relocation into the field itself, "<home city> (relocating to <office city>)", or, where the field only takes a real place, into the first free-text box.
