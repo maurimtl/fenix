@@ -32,7 +32,7 @@
     "check:public": "tsx scripts/check-public.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.110.0",
+    "@anthropic-ai/sdk": "^1.19.0",
     "liquidjs": "^10.31.0",
     "next": "^16.5.1",
     "react": "^19.3.1",
