@@ -149,6 +149,19 @@ const extra: [string, () => void][] = [
     assert.deepEqual(sortColumn(jobs, "oldest").map((j) => j.id), ["a", "c", "b"]);
     assert.deepEqual(sortColumn(jobs, "best").map((j) => j.id), ["a", "b", "c"]);
   }],
+  ["board: found and posted sort newest first, missing posted date last, then flip", () => {
+    const d = (s: string) => new Date(s);
+    const jobs = [
+      { id: "a", ...at("2026-11-01T12:00:00Z"), firstSeenAt: d("2026-11-03T12:00:00Z"), postedAt: null },
+      { id: "b", ...at("2026-11-01T12:00:00Z"), firstSeenAt: d("2026-11-01T12:00:00Z"), postedAt: d("2026-10-20T12:00:00Z") },
+      { id: "c", ...at("2026-11-01T12:00:00Z"), firstSeenAt: d("2026-11-02T12:00:00Z"), postedAt: d("2026-10-28T12:00:00Z") },
+    ];
+    assert.deepEqual(sortColumn(jobs, "found").map((j) => j.id), ["a", "c", "b"]);
+    assert.deepEqual(sortColumn(jobs, "found", "asc").map((j) => j.id), ["b", "c", "a"]);
+    assert.deepEqual(sortColumn(jobs, "posted").map((j) => j.id), ["c", "b", "a"]);
+    assert.deepEqual(sortColumn(jobs, "posted", "asc").map((j) => j.id), ["b", "c", "a"]);
+    assert.equal(viewHref("/jobs", parseBoardView({ sort: "posted", dir: "asc" }, NOW), { sort: "fit", dir: "desc" }), "/jobs?sort=fit");
+  }],
   ["board: ties keep the incoming order", () => {
     const jobs = [{ id: "x", ...at("2026-11-05T12:00:00Z") }, { id: "y", ...at("2026-11-05T12:00:00Z") }, { id: "z", ...at("2026-11-01T12:00:00Z") }];
     assert.deepEqual(sortColumn(jobs, "newest").map((j) => j.id), ["x", "y", "z"]);

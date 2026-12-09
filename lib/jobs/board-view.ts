@@ -1,11 +1,11 @@
-export type BoardSort = "best" | "newest" | "oldest" | "fit" | "pay" | "role" | "remote";
+export type BoardSort = "best" | "newest" | "oldest" | "found" | "posted" | "fit" | "pay" | "role" | "remote";
 export type SortDir = "asc" | "desc";
 export type BoardPreset = "7d" | "30d";
 export type SearchParams = Record<string, string | string[] | undefined>;
 
 export type BoardView = {
   sort: BoardSort;
-  /** Only for the column sorts (fit, pay, role, remote); null means the column's natural order. */
+  /** Only for the flippable sorts (found, posted, fit, pay, role, remote); null means the column's natural order. */
   dir: SortDir | null;
   since: BoardPreset | null;
   from: string | null;
@@ -20,14 +20,16 @@ export const SORT_LABEL: Record<BoardSort, string> = {
   best: "Best match",
   newest: "Newest first",
   oldest: "Oldest first",
+  found: "Found",
+  posted: "Posted",
   fit: "Fit",
   pay: "Pay",
   role: "Role",
   remote: "Remote",
 };
-const SORTS: BoardSort[] = ["best", "newest", "oldest", "fit", "pay", "role", "remote"];
-/** Highest first for numbers, A to Z for text. */
-export const NATURAL_DIR: Partial<Record<BoardSort, SortDir>> = { fit: "desc", pay: "desc", role: "asc", remote: "asc" };
+const SORTS: BoardSort[] = ["best", "newest", "oldest", "found", "posted", "fit", "pay", "role", "remote"];
+/** Newest or highest first for dates and numbers, A to Z for text. */
+export const NATURAL_DIR: Partial<Record<BoardSort, SortDir>> = { found: "desc", posted: "desc", fit: "desc", pay: "desc", role: "asc", remote: "asc" };
 export const PRESET_LABEL: Record<BoardPreset, string> = { "7d": "Last 7 days", "30d": "Last 30 days" };
 const PRESET_DAYS: Record<BoardPreset, number> = { "7d": 7, "30d": 30 };
 
@@ -85,6 +87,8 @@ export function filterBoard<T extends { stageEnteredAt: Date }>(jobs: T[], view:
 
 type Sortable = {
   stageEnteredAt: Date;
+  firstSeenAt?: Date;
+  postedAt?: Date | null;
   fitScore?: number | null;
   baseMaxUsd?: number | null;
   title?: string;
@@ -95,6 +99,8 @@ type Sortable = {
 const REMOTE_ORDER = ["country_ok", "sponsorship_offered", "home_onsite", "exception_ok", "unclear", "us_only", "onsite"];
 
 function sortKey(j: Sortable, sort: BoardSort): number | string | null {
+  if (sort === "found") return j.firstSeenAt?.getTime() ?? null;
+  if (sort === "posted") return j.postedAt?.getTime() ?? null;
   if (sort === "fit") return j.fitScore ?? null;
   if (sort === "pay") return j.baseMaxUsd ?? null;
   if (sort === "role") return `${j.company ?? ""}\u0000${j.title ?? ""}`.toLocaleLowerCase();
@@ -102,7 +108,7 @@ function sortKey(j: Sortable, sort: BoardSort): number | string | null {
   return j.stageEnteredAt.getTime();
 }
 
-// "best" keeps the order the jobs came in. The other sorts are stable, so ties keep that order; a missing fit or pay goes last either way.
+// "best" keeps the order the jobs came in. The other sorts are stable, so ties keep that order; a missing date, fit or pay goes last either way.
 export function sortColumn<T extends Sortable>(jobs: T[], sort: BoardSort, dir: SortDir | null = null): T[] {
   if (sort === "best") return jobs;
   const d = sort === "newest" ? "desc" : sort === "oldest" ? "asc" : (dir ?? NATURAL_DIR[sort] ?? "asc");
