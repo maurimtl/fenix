@@ -194,3 +194,6 @@ Vouch (Rippling ATS, GM Growth, SF/NY hybrid) rejected an application about 5½ 
 - cursor.com/careers now renders and says "No open positions at this time"; its Ashby board is still gone. xai.com/careers/open-roles redirects to spacex.com/careers/jobs.
 - LinkedIn dropped `f_SB2` (salary filter) from `/jobs/search-results/` addresses; the US queries ran without a salary filter.
 - startup.jobs ignores most of the words in a search: "head of product" returned the same 25 "VP, Product …" cards as the default page. "director of product" and "head of growth" did change the results. Read the titles before trusting a search.
+- Second run the same day: Lenny's "Past month" radio did take this time (Canada, levels 5–7: 4 roles; Past week: 0). `scan.py` read Nvidia's Workday board as `FAILED 429 Too Many Requests`.
+- Microsoft's careers site has a JSON endpoint that answers `curl` without a browser: `https://apply.careers.microsoft.com/api/pcsx/position_details?position_id=<id>&domain=microsoft.com&hl=en` returns the title, locations, `postedTs` (Unix seconds) and the whole posting as HTML in `jobDescription`, pay band included.
+- Disney's careers search answers `curl` at `www.disneycareers.com/en/search-jobs/…`; `jobs.disneycareers.com` now answers 301.

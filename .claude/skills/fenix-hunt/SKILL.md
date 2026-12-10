@@ -166,7 +166,7 @@ As with Lenny's Jobs, save each role from the company's own posting (its board v
 One pass each. Both block scripts and load normally in Chrome (tested 2026-11-13). As with Lenny's Jobs, save each role from the company's own posting, never from the board's page.
 
 - **startup.jobs:** `https://startup.jobs/?q=<title>&remote=true`, one search each for "head of product", "vp product" and "head of growth". Each of the 25 cards shows title, company, place or REMOTE, and age.
-- **hiring.cafe:** `https://hiring.cafe/?searchState=<JSON>` with the JSON `{"searchQuery":"head of product"}` URL-encoded; the same three searches. It defaults to the person's country and searches company career pages directly, so it finds roles that are on no job board. Cards show age, title, place, pay and work arrangement.
+- **hiring.cafe:** `https://hiringcafe.com/classic?searchState=<JSON>` (hiring.cafe redirects there) with the JSON `{"searchQuery":"head of product"}` URL-encoded; the same three searches. It defaults to the person's country and searches company career pages directly, so it finds roles that are on no job board. Cards show age, title, place, pay and work arrangement.
 
 ### Google and Meta careers (browser)
 

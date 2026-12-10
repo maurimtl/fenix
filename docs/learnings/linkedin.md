@@ -147,3 +147,7 @@ Following an `lnkd.in` link (even one that lands back on a LinkedIn job) clears 
 - Closed check: a closed posting reads "No longer accepting applications" (3 of 15 checked). Test with `innerText.includes(...)`: a regex alternation with "Apply" can match nav text first.
 - `javascript_tool` output stops at about 1,000 characters; for posts searches, write the filtered list into a `<pre>` and read it with `get_page_text`.
 - 2026-12-08: free account hit the 'find people with no limits' block on the first PayPal people search (id 1482, 14 searches that month). Own-connections page: filter by Companies (typeahead, multi-select, Show results) works as a page read for current-company 1st-degree check; the search box is name-only.
+
+## Hunt 2026-12-10 (second run)
+- After `linkedin_posting.js` answered `ok`, LinkedIn re-rendered `main` and the `<pre>` was gone before `get_page_text`. What worked: in the same call, copy `main.innerText` up to "Benefits found in job post" / "Set alert for similar jobs" / "See how you compare" into a `<pre>` that replaces `document.body`'s children, then `get_page_text`.
+- Fenix rejects a `foundVia` that is not a URL (400 "Invalid URL"), and the posts search page exposed no post address. The two jobs found through LinkedIn posts were saved without `foundVia`, with a "Found via: LinkedIn hiring post by <author>, <date>" line in `whyGood`.
