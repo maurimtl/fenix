@@ -3,12 +3,10 @@
 # Member of Product Staff); on watchlist.txt boards it keeps only director-level and up. List and sources: docs/ai-companies.md.
 # AI companies watched before the list above was built
 cohere:ashby
-cursor:ashby
 gamma:ashby
 lovable:ashby
 replit:ashby
 writer:ashby
-xai:greenhouse
 # Fast-growing AI companies (verified 2026-11-15; list and sources in docs/ai-companies.md)
 runway-ml:ashby
 elevenlabs:ashby

@@ -193,3 +193,4 @@ Vouch (Rippling ATS, GM Growth, SF/NY hybrid) rejected an application about 5½ 
 - Lenny's Jobs renumbered its levels: 1 Entry, 2 Mid, 3 Senior, 4 Senior++, 5 Director, 6 VP, 7 SVP/CXO. With Canada and levels 5–7 the past-week view showed no roles; clicking "Past month" did not change the radio (the page stayed on Past week).
 - cursor.com/careers now renders and says "No open positions at this time"; its Ashby board is still gone. xai.com/careers/open-roles redirects to spacex.com/careers/jobs.
 - LinkedIn dropped `f_SB2` (salary filter) from `/jobs/search-results/` addresses; the US queries ran without a salary filter.
+- startup.jobs ignores most of the words in a search: "head of product" returned the same 25 "VP, Product …" cards as the default page. "director of product" and "head of growth" did change the results. Read the titles before trusting a search.
