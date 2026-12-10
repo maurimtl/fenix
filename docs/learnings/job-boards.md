@@ -187,3 +187,9 @@ OpenAI's Ashby board refuses a 6th application within 180 days ("Candidates may 
 ## A bare home city in a Location field gets on-site roles auto-rejected (2026-12-08)
 
 Vouch (Rippling ATS, GM Growth, SF/NY hybrid) rejected an application about 5½ hours after it went in, "due to our location policy outlined in our job description". The form's Location field said only the candidate's Canadian city, though they would relocate. Recruiters and screening rules read that field first. For an `exception_ok` role, write the relocation into the field itself, "<home city> (relocating to <office city>)", or, where the field only takes a real place, into the first free-text box.
+
+## Hunt 2026-12-10
+
+- Lenny's Jobs renumbered its levels: 1 Entry, 2 Mid, 3 Senior, 4 Senior++, 5 Director, 6 VP, 7 SVP/CXO. With Canada and levels 5–7 the past-week view showed no roles; clicking "Past month" did not change the radio (the page stayed on Past week).
+- cursor.com/careers now renders and says "No open positions at this time"; its Ashby board is still gone. xai.com/careers/open-roles redirects to spacex.com/careers/jobs.
+- LinkedIn dropped `f_SB2` (salary filter) from `/jobs/search-results/` addresses; the US queries ran without a salary filter.
