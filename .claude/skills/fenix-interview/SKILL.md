@@ -43,6 +43,7 @@ numbers:             # the brief's numbers to use, as phrased there
 3. **Write `## Brief`** in this order, plain and short:
    - read this first (only if something serious turned up);
    - under pressure, remember: a short box of the person's recurring slips, from the **Rework** items in `interview-answers.md` (and any memory that lists them), each with the line to say instead;
+   - when `interview-answers.md` has a `## Before every call` checklist, open the box with it; for leadership titles (Director and up), add the three lines from `## Sounding like a strategist` that matter most for this round;
    - the company, and the people in this round;
    - what you told them before (from earlier rounds' reviews): stay consistent;
    - your 30-second intro for this job: years and specialty, the latest role told as ownership ("I led X from A to B to reach C", not "my role was X, where I did Y"), one result that matches this job, and a specific reason for wanting it (their mission or product tied to the person's experience); in the person's voice, numbers from the record;
