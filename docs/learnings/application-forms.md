@@ -13,7 +13,7 @@ LinkedIn's "Apply on company website" for SIS's VP AI Transformation (posted an 
 
 ## RBC rejects a long CV file name (2026-12-10)
 
-RBC's own form (jobs.rbc.com/ca/en/apply) refused "Mauricio Idarraga - RBC - Director Product Management & Strategy - AI & Digital Transformation.pdf" as too long. Upload a copy with a short name and no spaces (`.scratch/hunt/Idarraga_CV_RBC.pdf`); the original stays in `data/<p>/cvs/`. The upload then raised a browser alert box, which only the person can answer.
+RBC's own form (jobs.rbc.com/ca/en/apply) refused "First Last - RBC - Director Product Management & Strategy - AI & Digital Transformation.pdf" as too long. Upload a copy with a short name and no spaces (`.scratch/hunt/Last_CV_RBC.pdf`); the original stays in `data/<p>/cvs/`. The upload then raised a browser alert box, which only the person can answer.
 
 ## UHG (Optum) Taleo says "no longer available" while the careers site lists the job (2026-12-10)
 

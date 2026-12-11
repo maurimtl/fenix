@@ -3,11 +3,16 @@
 // The term list comes from the profiles, so it never ships. Exit 1 when anything is found.
 import { execFileSync } from "node:child_process";
 import { promises as fs } from "node:fs";
+import YAML from "yaml";
 import { listProfileSlugs, readProfile } from "../lib/store/profiles";
+
+// The demo person (examples/demo) is made up and public on purpose.
+const demoName = YAML.parse(await fs.readFile("examples/demo/profile.yaml", "utf8")).fullName;
 
 const terms = new Set<string>();
 for (const slug of await listProfileSlugs()) {
   const p = await readProfile(slug);
+  if (p.fullName === demoName) continue;
   for (const part of p.fullName.split(/\s+/)) if (part.length >= 4) terms.add(part.toLowerCase());
   if (p.email) {
     terms.add(p.email.toLowerCase());
