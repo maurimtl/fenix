@@ -33,3 +33,7 @@ dropbox.jobs loads the form in an iframe; open `job-boards.greenhouse.io/embed/j
 - Newfold Digital / Network Solutions (Workday `web.wd1`): every Apply path starts with Create Account or Sign In.
 - Scotiabank (`jobs.scotiabank.com/talentcommunity/apply/<id>`): Apply redirects to the careers home until the person signs in to the talent community.
 - Grant Thornton (Oracle Cloud `ehzq.fa.us2.oraclecloud.com`): asks for the email address, a terms checkbox and then an emailed code before the form.
+
+## Red Ventures auto-rejects a sponsorship Yes, TN included (2026-12-11)
+
+The AI Product Management & Delivery Leader application answered Yes to needing sponsorship (correct for TN), and an automatic email rejected it the next morning: "not open to visa sponsorship or transfer … including H-1B, F-1, OPT, STEM-OPT, or TN". Red Ventures says some of its roles sponsor, but the posting doesn't say which. Before applying to a Red Ventures role for someone who needs TN, look in the posting for a sponsorship line; if there is none, flag the risk in the pre-check rather than spend a tailored CV on it.
