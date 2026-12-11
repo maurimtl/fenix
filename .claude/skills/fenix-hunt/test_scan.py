@@ -19,6 +19,7 @@ def check(name, got, want):
 # --- title filters ---
 for title, wide, want in [
     ("Head of Product", False, True), ("VP, Product Management", False, True), ("Senior Director, Product Growth", False, True),
+    ("Director of Pricing and Packaging", False, True), ("Head of Monetization", False, True), ("Pricing Lead", False, True),
     ("Vice-président·e Produit | Head Of Product", False, True), ("SVP, Product", False, True),
     ("Product Manager, Claude Code", False, False), ("Product Manager, Claude Code", True, True),
     ("Head of Product Marketing", False, False), ("Head of Product Marketing", True, False),

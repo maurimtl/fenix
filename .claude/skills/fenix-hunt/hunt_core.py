@@ -3,8 +3,8 @@ import html, re
 from html.parser import HTMLParser
 from datetime import datetime, timedelta, timezone
 
-SENIOR = re.compile(r"\b(director|head|s?vp|evp|vice president|chief|cpo|gm|general manager)\b.*\b(product|growth|ai)\b"
-                    r"|\b(product|growth)\b.*\b(director|head|s?vp|evp|vice president|lead)\b", re.I)
+SENIOR = re.compile(r"\b(director|head|s?vp|evp|vice president|chief|cpo|gm|general manager)\b.*\b(product|growth|ai|pricing|monetization)\b"
+                    r"|\b(product|growth|pricing|monetization)\b.*\b(director|head|s?vp|evp|vice president|lead)\b", re.I)
 # Senior individual-contributor PM titles, kept on company boards only; feeds would flood with them.
 SENIOR_IC = re.compile(r"\b(senior|sr\.?|staff|principal|group|lead)\b.*\bproduct manager\b|\bmember of (the )?product staff\b", re.I)
 # "Open to hiring around the world": a hiring or work word, then within four words a worldwide phrase.
