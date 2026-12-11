@@ -26,3 +26,10 @@ dropbox.jobs loads the form in an iframe; open `job-boards.greenhouse.io/embed/j
 ## Microsoft careers (Eightfold) needs a sign-in before the form (2026-12-10)
 
 "Apply now" on apply.careers.microsoft.com opens a sign-in box (Microsoft, LinkedIn, Google or Facebook account) before any question shows. The person signs in; then fill.
+
+## Where four more application sites stop (2026-12-10)
+
+- Disney (`join.disneycareers.com/.../apply?jobSeqNo=…`, Phenom): no sign-in up front; page 1 has the résumé upload (a hidden file input `find` can reach), a required street address, and three consent questions that only the person answers before Next. The "how did you hear" list has no LinkedIn option; a LinkedIn post is "Social Media".
+- Newfold Digital / Network Solutions (Workday `web.wd1`): every Apply path starts with Create Account or Sign In.
+- Scotiabank (`jobs.scotiabank.com/talentcommunity/apply/<id>`): Apply redirects to the careers home until the person signs in to the talent community.
+- Grant Thornton (Oracle Cloud `ehzq.fa.us2.oraclecloud.com`): asks for the email address, a terms checkbox and then an emailed code before the form.
