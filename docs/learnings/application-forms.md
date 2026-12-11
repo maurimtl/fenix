@@ -37,3 +37,9 @@ dropbox.jobs loads the form in an iframe; open `job-boards.greenhouse.io/embed/j
 ## Red Ventures auto-rejects a sponsorship Yes, TN included (2026-12-11)
 
 The AI Product Management & Delivery Leader application answered Yes to needing sponsorship (correct for TN), and an automatic email rejected it the next morning: "not open to visa sponsorship or transfer … including H-1B, F-1, OPT, STEM-OPT, or TN". Red Ventures says some of its roles sponsor, but the posting doesn't say which. Before applying to a Red Ventures role for someone who needs TN, look in the posting for a sponsorship line; if there is none, flag the risk in the pre-check rather than spend a tailored CV on it.
+
+## Newfold Workday résumé autofill mangles the work history (2026-12-11)
+
+Autofill on the Fenix CV PDF made junk entries: the headline became a job with his name as the company, titles were split ("VP" / company "M&A"), and company names ended up in descriptions. Delete the junk entries, then set title, company, location and description from the CV text (`pdftotext -layout`). Workday's React inputs accept the native value setter plus `input`/`change` events. Saved steps survive the tab closing: reopen the apply URL and Continue without re-uploading. It also defaulted Country to Canada (US roles: switch to United States, Florida) and the education entry kept the latest year (2026, from Stanford); fix it to the degree's own year.
+
+An Oracle Cloud (Grant Thornton) or SuccessFactors (Scotiabank) session belongs to its tab: if Claude's tab group disappears, reopening the URL lands on the job page, not the form.
